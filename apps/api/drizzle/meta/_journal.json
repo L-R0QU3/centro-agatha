@@ -15,6 +15,13 @@
       "when": 1797259906583,
       "tag": "0001_no_overlapping_appointments",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797263571218,
+      "tag": "0002_therapist_title_approach_i18n",
+      "breakpoints": true
     }
   ]
 }

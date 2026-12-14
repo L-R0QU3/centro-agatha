@@ -1,17 +1,129 @@
 @import "tailwindcss";
+@import "@fontsource-variable/ruda";
+@import "@fontsource/young-serif";
 
-/* Paleta de la propuesta original (2024) */
+/*
+ * Sistema de diseño de Centro Agatha
+ * Paleta original (2024): fondo #ffe9fb · elementos #ffffff · contraste #ba9dc5 · letras #431b59
+ */
 @theme {
-  --color-blush: #ffe9fb; /* fondo */
-  --color-surface: #ffffff; /* elementos */
-  --color-lilac: #ba9dc5; /* contraste */
-  --color-plum: #431b59; /* letras */
+  --color-blush: #ffe9fb;
+  --color-blush-strong: #fbd9f3;
+  --color-surface: #ffffff;
+  --color-lilac: #ba9dc5;
+  --color-lilac-soft: #e9dcef;
+  --color-lilac-deep: #8f6aa0;
+  --color-plum: #431b59;
+  --color-plum-soft: #5d3477;
+  --color-plum-deep: #2e1040;
+
+  --font-sans: "Ruda Variable", "Ruda", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Young Serif", ui-serif, Georgia, serif;
+
+  --shadow-soft: 0 10px 30px -12px rgb(67 27 89 / 0.25);
+  --shadow-lift: 0 18px 40px -16px rgb(67 27 89 / 0.35);
+
+  --animate-float: float 7s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @layer base {
   html {
     background-color: var(--color-blush);
     color: var(--color-plum);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-lilac-deep);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-lilac);
+    color: var(--color-plum-deep);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components {
+  /* Orbe de color difuminado (inspirado en los degradados del diseño original) */
+  .orb {
+    border-radius: 9999px;
+    filter: blur(1px);
+  }
+  .orb-pink {
+    background: radial-gradient(
+      circle at 50% 50%,
+      #7a5cc4 0%,
+      #f05a8d 45%,
+      #ffd1e3 75%,
+      transparent 76%
+    );
+  }
+  .orb-blue {
+    background: radial-gradient(
+      circle at 50% 50%,
+      #7fd6a6 0%,
+      #7fa3f0 50%,
+      #c9d6ff 74%,
+      transparent 75%
+    );
+  }
+  .orb-coral {
+    background: radial-gradient(
+      circle at 50% 50%,
+      #f25c7a 0%,
+      #f7a3a8 40%,
+      #c5e8e0 70%,
+      transparent 71%
+    );
+  }
+
+  /* Banda de color: puntos sutiles sobre un degradado lila → ciruela.
+     Ambas capas van en la misma propiedad para que el degradado no se repita en baldosas. */
+  .band-dots {
+    background-image:
+      radial-gradient(rgb(255 255 255 / 0.12) 1.2px, transparent 1.4px),
+      linear-gradient(135deg, var(--color-lilac-deep), var(--color-plum));
+    background-size:
+      20px 20px,
+      100% 100%;
   }
 }

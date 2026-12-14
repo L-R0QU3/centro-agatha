@@ -107,9 +107,11 @@ export async function seedDatabase(db: Db, now: Date = new Date()): Promise<Seed
         THERAPISTS.map((t, i) => ({
           slug: t.slug,
           fullName: t.fullName,
-          title: t.title,
+          titleEs: t.title.es,
+          titleEn: t.title.en,
           gender: t.gender,
-          approach: t.approach,
+          approachEs: t.approach.es,
+          approachEn: t.approach.en,
           bioEs: t.bioEs,
           bioEn: t.bioEn,
           yearsExperience: t.yearsExperience,

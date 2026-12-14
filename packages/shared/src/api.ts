@@ -30,9 +30,9 @@ export type TherapistTopic = z.infer<typeof therapistTopicSchema>;
 export const therapistSummarySchema = z.object({
   slug: z.string(),
   fullName: z.string(),
-  title: z.string(),
+  title: z.object({ es: z.string(), en: z.string() }),
   gender: z.enum(THERAPIST_GENDERS),
-  approach: z.string(),
+  approach: z.object({ es: z.string(), en: z.string() }),
   bio: z.object({ es: z.string(), en: z.string() }),
   yearsExperience: z.number().int(),
   languages: z.array(z.string()),

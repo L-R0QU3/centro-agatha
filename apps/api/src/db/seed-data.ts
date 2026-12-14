@@ -51,9 +51,9 @@ export interface SeedAvailability {
 export interface SeedTherapist {
   slug: string;
   fullName: string;
-  title: string;
+  title: { es: string; en: string };
   gender: TherapistGender;
-  approach: string;
+  approach: { es: string; en: string };
   bioEs: string;
   bioEn: string;
   yearsExperience: number;
@@ -71,9 +71,12 @@ export const THERAPISTS: SeedTherapist[] = [
   {
     slug: "camila-fuentealba",
     fullName: "Camila Fuentealba Rojas",
-    title: "Psicóloga infanto-juvenil",
+    title: { es: "Psicóloga infanto-juvenil", en: "Child and adolescent psychologist" },
     gender: "female",
-    approach: "Terapia de juego y enfoque sistémico",
+    approach: {
+      es: "Terapia de juego y enfoque sistémico",
+      en: "Play therapy and systemic approach",
+    },
     bioEs:
       "Acompaña a niñas, niños y adolescentes a través del juego, el dibujo y la conversación, " +
       "siempre en alianza con sus familias. Trabaja temas como la ansiedad infantil, las dificultades " +
@@ -104,9 +107,9 @@ export const THERAPISTS: SeedTherapist[] = [
   {
     slug: "matias-errazuriz",
     fullName: "Matías Errázuriz Vidal",
-    title: "Psicólogo clínico",
+    title: { es: "Psicólogo clínico", en: "Clinical psychologist" },
     gender: "male",
-    approach: "Terapia cognitivo-conductual",
+    approach: { es: "Terapia cognitivo-conductual", en: "Cognitive behavioural therapy" },
     bioEs:
       "Trabaja con adolescentes y adultos jóvenes que atraviesan momentos de ansiedad, crisis de " +
       "pánico o estrés académico. Su estilo es cercano y práctico: junto a cada consultante define " +
@@ -136,9 +139,9 @@ export const THERAPISTS: SeedTherapist[] = [
   {
     slug: "daniela-orellana",
     fullName: "Daniela Orellana Paredes",
-    title: "Psicóloga clínica · Supervisora",
+    title: { es: "Psicóloga clínica · Supervisora", en: "Clinical psychologist · Supervisor" },
     gender: "female",
-    approach: "Enfoque humanista-existencial",
+    approach: { es: "Enfoque humanista-existencial", en: "Humanistic-existential approach" },
     bioEs:
       "Acompaña a personas adultas en procesos de duelo, crisis vitales y búsqueda de sentido. " +
       "Entiende la terapia como un encuentro donde cada persona puede reconciliarse con su historia. " +
@@ -165,9 +168,12 @@ export const THERAPISTS: SeedTherapist[] = [
   {
     slug: "ignacio-barrientos",
     fullName: "Ignacio Barrientos Soto",
-    title: "Psicólogo · Terapeuta familiar y de pareja",
+    title: {
+      es: "Psicólogo · Terapeuta familiar y de pareja",
+      en: "Psychologist · Family and couples therapist",
+    },
     gender: "male",
-    approach: "Enfoque sistémico relacional",
+    approach: { es: "Enfoque sistémico relacional", en: "Relational systemic approach" },
     bioEs:
       "Acompaña a parejas y familias que buscan comunicarse mejor, atravesar conflictos o adaptarse " +
       "a nuevas etapas, como la llegada de un hijo o una separación. También atiende a adultos que " +
@@ -195,9 +201,12 @@ export const THERAPISTS: SeedTherapist[] = [
   {
     slug: "antonia-valdivia",
     fullName: "Antonia Valdivia Muñoz",
-    title: "Psicóloga clínica",
+    title: { es: "Psicóloga clínica", en: "Clinical psychologist" },
     gender: "female",
-    approach: "Enfoque afirmativo e integrativo",
+    approach: {
+      es: "Enfoque afirmativo e integrativo",
+      en: "Affirmative and integrative approach",
+    },
     bioEs:
       "Acompaña a adolescentes y adultos en temas de identidad, autoestima y diversidad sexual y de " +
       "género, desde un espacio seguro y libre de juicios. También atiende en inglés, lo que facilita " +
@@ -226,9 +235,12 @@ export const THERAPISTS: SeedTherapist[] = [
   {
     slug: "felipe-carrasco",
     fullName: "Felipe Carrasco Lagos",
-    title: "Psicólogo clínico",
+    title: { es: "Psicólogo clínico", en: "Clinical psychologist" },
     gender: "male",
-    approach: "Mindfulness y terapia de aceptación y compromiso (ACT)",
+    approach: {
+      es: "Mindfulness y terapia de aceptación y compromiso (ACT)",
+      en: "Mindfulness and acceptance and commitment therapy (ACT)",
+    },
     bioEs:
       "Acompaña a adultos que viven estrés laboral, agotamiento o dificultades para regular sus " +
       "emociones. Integra prácticas de atención plena con herramientas para actuar según los propios " +

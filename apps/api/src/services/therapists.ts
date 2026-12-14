@@ -16,9 +16,9 @@ function toSummary(row: TherapistRow): TherapistSummary {
   return {
     slug: row.slug,
     fullName: row.fullName,
-    title: row.title,
+    title: { es: row.titleEs, en: row.titleEn },
     gender: row.gender,
-    approach: row.approach,
+    approach: { es: row.approachEs, en: row.approachEn },
     bio: { es: row.bioEs, en: row.bioEn },
     yearsExperience: row.yearsExperience,
     languages: row.languages,

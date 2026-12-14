@@ -5,13 +5,13 @@
 
 Aplicación full stack para un centro de psicología: sitio institucional, sistema de *match* terapeuta–paciente, agenda en línea, blog y panel de administración.
 
-🚧 **Estado:** fase 2 de 9 (estructura base, base de datos y API pública). El README completo, con capturas y arquitectura, llega en la fase 9.
+🚧 **Estado:** fase 3 de 9 (base de datos, API pública y sitio: Inicio y Terapeutas, en ES/EN). El README completo, con capturas y arquitectura, llega en la fase 9.
 
 ## Stack
 
 | Capa | Tecnologías |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4 (Framer Motion, Lucide e i18n desde la fase 3) |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, Framer Motion, Lucide, i18next (ES/EN) |
 | Backend | Node.js 22, Express 5, TypeScript, Zod, Drizzle ORM (JWT desde la fase 6) |
 | Base de datos | PostgreSQL 17 |
 | Calidad | Vitest, Supertest, React Testing Library, ESLint, Prettier, GitHub Actions |
@@ -123,6 +123,27 @@ Otras reglas viven en restricciones `CHECK`: horarios con inicio antes del térm
 | `pnpm typecheck` | Revisión de tipos en todo el monorepo |
 | `pnpm check` | Lint + formato + tipos + tests (lo mismo que corre el CI) |
 | `pnpm build` | Build de producción |
+
+## Frontend
+
+- **Rutas:** `/`, `/terapeutas` (filtros en la URL: `?edad=teen&modalidad=online&tema=…`), `/terapeutas/:slug`. Las secciones de fases futuras muestran «Muy pronto».
+- **Datos:** TanStack Query sobre un cliente que valida cada respuesta con los contratos Zod compartidos.
+- **Bilingüe:** todos los textos de la interfaz están en `apps/web/src/i18n` (ES/EN, con claves tipadas). Los perfiles de terapeutas traen título, enfoque y biografía en ambos idiomas. El idioma se detecta del navegador y se recuerda.
+- **Accesibilidad:**
+  - Enlace para saltar al contenido.
+  - Foco visible.
+  - Roles ARIA en filtros, pestañas y menú.
+  - Animaciones que respetan «reducir movimiento».
+  - Contraste AA con la paleta original.
+
+## Créditos y licencias
+
+- **Tipografías:** [Young Serif](https://fonts.google.com/specimen/Young+Serif) y [Ruda](https://fonts.google.com/specimen/Ruda), ambas bajo SIL Open Font License, servidas con Fontsource. La propuesta de 2024 usaba Roca One, una fuente comercial, así que se reemplazó por una alternativa libre de estilo similar.
+- **Ilustraciones:**
+  - [unDraw](https://undraw.co), con licencia libre.
+  - Avatares abstractos y formas decorativas hechos para este proyecto. No hay fotos ni datos de personas reales.
+- **Íconos:** [Lucide](https://lucide.dev) (ISC).
+- **Logo y paleta:** identidad de Centro Agatha de la propuesta original de 2024. Se usan solo para presentar este proyecto de portafolio.
 
 ## Solución de problemas
 
