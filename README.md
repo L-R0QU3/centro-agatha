@@ -5,7 +5,7 @@
 
 Aplicación full stack para un centro de psicología: sitio institucional, sistema de *match* terapeuta–paciente, agenda en línea, blog y panel de administración.
 
-🚧 **Estado:** fase 1 de 9 (estructura base y base de datos). El README completo, con capturas y arquitectura, llega en la fase 9.
+🚧 **Estado:** fase 2 de 9 (estructura base, base de datos y API pública). El README completo, con capturas y arquitectura, llega en la fase 9.
 
 ## Stack
 
@@ -40,7 +40,7 @@ docker compose up -d --build
 ```
 
 - Web: http://localhost:8080
-- API: http://localhost:4000/api/health
+- API: http://localhost:4001/api/health (puerto 4001 para no chocar con `pnpm dev`)
 
 La API aplica las migraciones al arrancar. Para cargar los datos de demostración:
 
@@ -61,6 +61,34 @@ pnpm dev
 
 - Web: http://localhost:5173 (Vite redirige `/api` a la API)
 - API: http://localhost:4000/api/health
+
+## API pública
+
+Todas las respuestas se validan contra contratos Zod compartidos (`packages/shared/src/api.ts`), los mismos que usará el frontend.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/health` | Estado de la API y la base de datos |
+| GET | `/api/center` | Dirección, horario, contacto (ficticio) y aviso de portafolio |
+| GET | `/api/topics` | Motivos generales de consulta |
+| GET | `/api/therapists` | Terapeutas activos. Filtros: `ageGroup`, `modality`, `topic` |
+| GET | `/api/therapists/:slug` | Perfil con horario semanal |
+| GET | `/api/blog/categories` | Categorías con conteo de artículos |
+| GET | `/api/blog/posts` | Artículos publicados, paginados. Filtros: `category`, `page`, `pageSize` |
+| GET | `/api/blog/posts/:slug` | Artículo completo |
+| GET | `/api/testimonials` | Testimonios (demo) |
+| POST | `/api/contact` | Formulario de contacto |
+
+**Formulario de contacto:**
+
+- Exige consentimiento explícito y guarda la fecha y versión del aviso de privacidad.
+- Tiene rate limit de 5 envíos cada 15 minutos por IP.
+- Incluye un campo trampa invisible contra bots.
+- Los mensajes no se envían a nadie: quedan en el panel de administración (fase 6).
+
+Los errores siempre tienen la misma forma: `{ "error": { "code", "message", "details?" } }`.
+
+Hay peticiones de ejemplo en [`apps/api/requests.http`](apps/api/requests.http), para usarlas con la extensión REST Client de VS Code.
 
 ## Base de datos
 
@@ -100,6 +128,9 @@ Otras reglas viven en restricciones `CHECK`: horarios con inicio antes del térm
 
 **`password authentication failed for user "agatha"` al correr `pnpm db:migrate` desde Windows**
 Otro PostgreSQL está respondiendo en ese puerto: una instalación nativa de Windows o el contenedor de otro proyecto. Por eso este proyecto expone su base en el **puerto 5433** (`POSTGRES_PORT` en `.env`). Revisa qué ocupa el puerto con `netstat -ano | findstr :5433`.
+
+**`Ruta no encontrada` en endpoints que sí existen**
+Probablemente estás hablando con un contenedor de Docker construido con una versión anterior. La API de Docker usa el puerto **4001** y la de `pnpm dev` el **4000**. Para actualizar el contenedor, corre `docker compose up -d --build`.
 
 **Después de cambiar `POSTGRES_PORT`**, recrea el contenedor con `docker compose up -d db`.
 

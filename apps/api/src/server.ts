@@ -1,10 +1,15 @@
 import { createApp } from "./app";
+import { createDb } from "./db/client";
 import { parseEnv } from "./env";
 import { createDbChecker, createPool } from "./lib/db";
 
 const env = parseEnv(process.env);
 const pool = createPool(env.DATABASE_URL);
-const app = createApp({ checkDb: createDbChecker(pool), corsOrigins: env.CORS_ORIGINS });
+const app = createApp({
+  db: createDb(pool),
+  checkDb: createDbChecker(pool),
+  corsOrigins: env.CORS_ORIGINS,
+});
 
 const server = app.listen(env.PORT, () => {
   console.log(

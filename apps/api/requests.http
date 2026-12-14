@@ -1,0 +1,66 @@
+# Peticiones de ejemplo para la extensión "REST Client" de VS Code (humao.rest-client).
+# Haz clic en "Send Request" sobre cada bloque. La API debe estar corriendo (pnpm dev).
+
+@api = http://localhost:4000/api
+
+### Estado de la API
+GET {{api}}/health
+
+### Datos del centro (horario, contacto ficticio, aviso de portafolio)
+GET {{api}}/center
+
+### Temas / motivos de consulta
+GET {{api}}/topics
+
+### Todos los terapeutas
+GET {{api}}/therapists
+
+### Terapeutas para adolescentes, online
+GET {{api}}/therapists?ageGroup=teen&modality=online
+
+### Terapeutas que trabajan duelo
+GET {{api}}/therapists?topic=duelo-perdidas
+
+### Perfil de un terapeuta
+GET {{api}}/therapists/antonia-valdivia
+
+### Filtro inválido (400 con detalle)
+GET {{api}}/therapists?ageGroup=bebes
+
+### Categorías del blog
+GET {{api}}/blog/categories
+
+### Artículos (paginados)
+GET {{api}}/blog/posts?page=1&pageSize=3
+
+### Artículos de una categoría
+GET {{api}}/blog/posts?category=crianza-familia
+
+### Un artículo
+GET {{api}}/blog/posts/como-saber-si-necesito-terapia
+
+### Testimonios (demo)
+GET {{api}}/testimonials
+
+### Contacto válido (201)
+POST {{api}}/contact
+Content-Type: application/json
+
+{
+  "name": "Persona de Prueba",
+  "email": "prueba@ejemplo.demo",
+  "phone": "+56 9 1234 5678",
+  "message": "Hola, quisiera información sobre la atención online.",
+  "consent": true
+}
+
+### Contacto inválido (400 con el detalle de cada campo)
+POST {{api}}/contact
+Content-Type: application/json
+
+{
+  "name": "A",
+  "email": "no-es-correo",
+  "message": "hola",
+  "consent": false
+}

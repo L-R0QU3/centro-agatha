@@ -1,5 +1,5 @@
 # Centro Agatha — entorno local completo
-#   docker compose up -d --build   → db (5433 en tu PC) + api (4000) + web (8080)
+#   docker compose up -d --build   → db (5433) + api (4001) + web (8080) en tu PC
 #   docker compose up -d db        → solo PostgreSQL (para desarrollar con pnpm dev)
 
 name: centro-agatha
@@ -41,7 +41,8 @@ services:
       #   docker compose exec api node dist/seed.js
       ALLOW_DEMO_SEED: "true"
     ports:
-      - "4000:4000"
+      # 4001 en tu PC para no chocar con la API de desarrollo (pnpm dev usa el 4000)
+      - "4001:4000"
 
   web:
     build:
