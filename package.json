@@ -16,6 +16,7 @@
     "dev:web": "pnpm --filter @centro-agatha/web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
+    "test:integration": "pnpm --filter @centro-agatha/api test:integration",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -23,7 +24,12 @@
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "db:up": "docker compose up -d db",
-    "db:down": "docker compose stop db"
+    "db:down": "docker compose stop db",
+    "db:generate": "pnpm --filter @centro-agatha/api db:generate",
+    "db:migrate": "pnpm --filter @centro-agatha/api db:migrate",
+    "db:seed": "pnpm --filter @centro-agatha/api db:seed",
+    "db:reset": "pnpm --filter @centro-agatha/api db:reset",
+    "db:studio": "pnpm --filter @centro-agatha/api db:studio"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
