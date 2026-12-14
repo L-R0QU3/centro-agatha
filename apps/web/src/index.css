@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/* Paleta de la propuesta original (2024) */
+@theme {
+  --color-blush: #ffe9fb; /* fondo */
+  --color-surface: #ffffff; /* elementos */
+  --color-lilac: #ba9dc5; /* contraste */
+  --color-plum: #431b59; /* letras */
+}
+
+@layer base {
+  html {
+    background-color: var(--color-blush);
+    color: var(--color-plum);
+    -webkit-font-smoothing: antialiased;
+  }
+}

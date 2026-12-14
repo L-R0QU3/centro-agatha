@@ -1,0 +1,10 @@
+# Fuerza finales de línea LF (evita problemas entre Windows, WSL y Docker)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.svg text eol=lf
+*.ttf binary
+*.woff binary
+*.woff2 binary
