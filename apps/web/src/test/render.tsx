@@ -84,6 +84,7 @@ export function mockApi(override?: Handler) {
     const url = new URL(String(input), "http://localhost");
     const result = override?.(url, init) ?? defaultHandler(url, init);
     if (!result) throw new Error(`Petición no simulada: ${url.pathname}`);
+    if (result.status === 204) return new Response(null, { status: 204 });
     return new Response(JSON.stringify(result.body), {
       status: result.status,
       headers: { "Content-Type": "application/json" },

@@ -15,7 +15,9 @@
     "db:migrate:remote": "wrangler d1 migrations apply centro-agatha --remote",
     "db:seed": "pnpm --filter @centro-agatha/api seed:sql && wrangler d1 execute centro-agatha --local --file=../api/.seed/seed.sql",
     "db:seed:remote": "pnpm --filter @centro-agatha/api seed:sql && wrangler d1 execute centro-agatha --remote --file=../api/.seed/seed.sql",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "admin:create": "pnpm --filter @centro-agatha/api admin:sql && wrangler d1 execute centro-agatha --local --file=../api/.seed/admin.sql && node -e \"require('fs').rmSync('../api/.seed/admin.sql',{force:true})\"",
+    "admin:create:remote": "pnpm --filter @centro-agatha/api admin:sql && wrangler d1 execute centro-agatha --remote --file=../api/.seed/admin.sql && node -e \"require('fs').rmSync('../api/.seed/admin.sql',{force:true})\""
   },
   "dependencies": {
     "@fontsource-variable/ruda": "^5.3.1",

@@ -1,3 +1,4 @@
+import type { AdminUser } from "@centro-agatha/shared";
 import type { Db } from "./db/client";
 
 /** Bindings del Worker (definidos en apps/web/wrangler.jsonc). */
@@ -11,5 +12,5 @@ export interface Env {
 /** Tipos de Hono para esta app: bindings + variables por request. */
 export interface AppEnv {
   Bindings: Env;
-  Variables: { db: Db };
+  Variables: { db: Db; admin: AdminUser };
 }

@@ -79,6 +79,26 @@ export const admins = sqliteTable("admins", {
   ...timestamps,
 });
 
+/**
+ * Sesiones del panel. El navegador guarda un token aleatorio en una cookie HttpOnly;
+ * aquí solo se guarda su hash SHA-256, así un respaldo de la BD no permite iniciar sesión.
+ */
+export const adminSessions = sqliteTable(
+  "admin_sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    adminId: text("admin_id")
+      .notNull()
+      .references(() => admins.id, { onDelete: "cascade" }),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [
+    index("admin_sessions_admin_idx").on(t.adminId),
+    index("admin_sessions_expires_idx").on(t.expiresAt),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Terapeutas y temas
 // ---------------------------------------------------------------------------
@@ -323,6 +343,7 @@ export const contactMessages = sqliteTable(
     consentAt: integer("consent_at", { mode: "timestamp_ms" }).notNull(),
     privacyVersion: text("privacy_version").notNull(),
     readAt: integer("read_at", { mode: "timestamp_ms" }),
+    archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
     anonymizedAt: integer("anonymized_at", { mode: "timestamp_ms" }),
     createdAt: timestamps.createdAt,
   },
@@ -332,6 +353,10 @@ export const contactMessages = sqliteTable(
 // ---------------------------------------------------------------------------
 // Relaciones (para consultas con db.query.*)
 // ---------------------------------------------------------------------------
+
+export const adminSessionsRelations = relations(adminSessions, ({ one }) => ({
+  admin: one(admins, { fields: [adminSessions.adminId], references: [admins.id] }),
+}));
 
 export const therapistsRelations = relations(therapists, ({ many }) => ({
   topics: many(therapistTopics),

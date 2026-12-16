@@ -22,6 +22,13 @@
       "when": 1797402826348,
       "tag": "0002_validate_therapist_arrays",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797440497455,
+      "tag": "0003_admin_sessions",
+      "breakpoints": true
     }
   ]
 }

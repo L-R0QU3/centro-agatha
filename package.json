@@ -25,7 +25,9 @@
     "db:migrate": "pnpm --filter @centro-agatha/web db:migrate",
     "db:migrate:remote": "pnpm --filter @centro-agatha/web db:migrate:remote",
     "db:seed": "pnpm --filter @centro-agatha/web db:seed",
-    "db:seed:remote": "pnpm --filter @centro-agatha/web db:seed:remote"
+    "db:seed:remote": "pnpm --filter @centro-agatha/web db:seed:remote",
+    "admin:create": "pnpm --filter @centro-agatha/web admin:create",
+    "admin:create:remote": "pnpm --filter @centro-agatha/web admin:create:remote"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

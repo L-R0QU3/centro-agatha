@@ -17,6 +17,17 @@ const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 
+// Panel de administración: un bloque de código aparte que el público nunca descarga
+const AdminLayout = lazy(() => import("./admin/AdminLayout"));
+const AdminLogin = lazy(() => import("./admin/pages/LoginPage"));
+const AdminDashboard = lazy(() => import("./admin/pages/DashboardPage"));
+const AdminAppointments = lazy(() => import("./admin/pages/AppointmentsPage"));
+const AdminTherapists = lazy(() => import("./admin/pages/TherapistsPage"));
+const AdminTherapistEdit = lazy(() => import("./admin/pages/TherapistEditPage"));
+const AdminPosts = lazy(() => import("./admin/pages/PostsPage"));
+const AdminPostEdit = lazy(() => import("./admin/pages/PostEditPage"));
+const AdminMessages = lazy(() => import("./admin/pages/MessagesPage"));
+
 const withSuspense = (node: ReactNode) => (
   <Suspense
     fallback={
@@ -31,6 +42,23 @@ const withSuspense = (node: ReactNode) => (
 
 /** Rutas del sitio (exportadas para reutilizarlas en los tests con un router en memoria). */
 export const routes: RouteObject[] = [
+  { path: "/admin/login", element: withSuspense(<AdminLogin />) },
+  {
+    path: "/admin",
+    element: withSuspense(<AdminLayout />),
+    children: [
+      { index: true, element: <AdminDashboard /> },
+      { path: "citas", element: <AdminAppointments /> },
+      { path: "terapeutas", element: <AdminTherapists /> },
+      { path: "terapeutas/nuevo", element: <AdminTherapistEdit /> },
+      { path: "terapeutas/:id", element: <AdminTherapistEdit /> },
+      { path: "blog", element: <AdminPosts /> },
+      { path: "blog/nuevo", element: <AdminPostEdit /> },
+      { path: "blog/:id", element: <AdminPostEdit /> },
+      { path: "mensajes", element: <AdminMessages /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
   {
     path: "/",
     element: <Layout />,

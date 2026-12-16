@@ -32,5 +32,8 @@
     },
   ],
 
+  // Tarea diaria de retención de datos (07:00 UTC ≈ 03:00–04:00 en Santiago)
+  "triggers": { "crons": ["0 7 * * *"] },
+
   "observability": { "enabled": true },
 }

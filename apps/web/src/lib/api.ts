@@ -54,7 +54,8 @@ export class ApiRequestError extends Error {
   }
 }
 
-async function request<T extends z.ZodType>(
+/** Petición a la API validando la respuesta con un contrato Zod (204 → null). */
+export async function request<T extends z.ZodType>(
   path: string,
   schema: T,
   init: RequestInit = {},
@@ -63,7 +64,7 @@ async function request<T extends z.ZodType>(
     ...init,
     headers: { Accept: "application/json", ...init.headers },
   });
-  const data: unknown = await res.json().catch(() => null);
+  const data: unknown = res.status === 204 ? null : await res.json().catch(() => null);
 
   if (!res.ok) {
     const parsed = apiErrorSchema.safeParse(data);
@@ -88,7 +89,7 @@ const postJson = <T extends z.ZodType>(path: string, body: unknown, schema: T) =
     body: JSON.stringify(body),
   });
 
-function toQueryString(params: Record<string, string | number | undefined>): string {
+export function toQueryString(params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== "") search.set(key, String(value));
