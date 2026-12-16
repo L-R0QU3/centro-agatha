@@ -181,11 +181,17 @@ describe("Perfil de terapeuta", () => {
 });
 
 describe("Otras rutas", () => {
-  it("las secciones de fases futuras muestran 'Muy pronto'", async () => {
+  it("el footer enlaza al aviso de privacidad", async () => {
     mockApi();
-    renderRoute("/encuentra-tu-terapeuta");
-    expect(screen.getByText("Muy pronto")).toBeInTheDocument();
-    expect(screen.getByText(/fase 4/)).toBeInTheDocument();
+    renderRoute("/privacidad");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Aviso de privacidad" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Aviso de privacidad" })).toHaveAttribute(
+      "href",
+      "/privacidad",
+    );
+    expect(screen.getByText(/nunca pedimos diagnósticos/i)).toBeInTheDocument();
   });
 
   it("una ruta desconocida muestra la página 404", async () => {

@@ -64,3 +64,32 @@ Content-Type: application/json
   "message": "hola",
   "consent": false
 }
+
+### Encuentra TU terapeuta (no guarda nada)
+POST {{api}}/match
+Content-Type: application/json
+
+{
+  "forWhom": "self",
+  "ageGroup": "teen",
+  "topics": ["ansiedad-estres"],
+  "modality": "online",
+  "time": "afternoon"
+}
+
+### Horas libres de un terapeuta (próximos 14 días, online)
+GET {{api}}/therapists/matias-errazuriz/slots?modality=online&days=14
+
+### Solicitar hora (copia un startsAt de la respuesta anterior)
+POST {{api}}/appointments
+Content-Type: application/json
+
+{
+  "therapistSlug": "matias-errazuriz",
+  "startsAt": "2026-12-21T20:00:00.000Z",
+  "modality": "online",
+  "patientName": "Paciente Demo",
+  "patientEmail": "demo@example.com",
+  "patientPhone": "+56 9 1234 5678",
+  "consent": true
+}

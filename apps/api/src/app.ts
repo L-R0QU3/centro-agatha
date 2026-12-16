@@ -4,6 +4,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { createDb } from "./db/client";
 import type { AppEnv } from "./env";
 import { errorHandler, notFoundHandler } from "./lib/errors";
+import { bookingRoutes } from "./routes/booking";
 import { contactRoutes } from "./routes/contact";
 import { healthRoutes } from "./routes/health";
 import { publicRoutes } from "./routes/public";
@@ -34,6 +35,7 @@ export function createApp() {
 
   app.route("/health", healthRoutes);
   app.route("/", publicRoutes);
+  app.route("/", bookingRoutes);
   app.route("/contact", contactRoutes);
 
   app.notFound(notFoundHandler);

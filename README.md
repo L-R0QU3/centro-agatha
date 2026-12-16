@@ -5,10 +5,10 @@
 
 Aplicación full stack para un centro de psicología: sitio institucional bilingüe, directorio de terapeutas, sistema de *match* terapeuta–paciente, agenda en línea, blog y panel de administración. Corre completa sobre **Cloudflare**: un Worker sirve la web y la API, y los datos viven en **D1**.
 
-🚧 **Estado:** en desarrollo (fase 3.5 de 9).
+🚧 **Estado:** en desarrollo (fase 7 de 9).
 
-- **Listo:** sitio con Inicio, Terapeutas y perfiles en ES/EN; API pública; base de datos D1 con integridad garantizada; tests y CI.
-- **Siguiente:** Match, agenda, panel admin, blog y contacto.
+- **Listo:** sitio público completo en ES/EN — Inicio, Terapeutas y perfiles, *Encuentra TU terapeuta*, agenda en línea, blog, contacto y aviso de privacidad; API pública; base de datos D1 con integridad garantizada; tests y CI.
+- **Siguiente:** panel de administración (confirmar o cancelar citas, gestionar terapeutas, horarios, blog y mensajes).
 
 ## Contexto: de 2024 a 2026
 
@@ -99,12 +99,19 @@ Todas las respuestas se validan contra contratos Zod compartidos (`packages/shar
 | GET | `/api/blog/posts` | Artículos publicados, paginados. Filtros: `category`, `page`, `pageSize` |
 | GET | `/api/blog/posts/:slug` | Artículo completo |
 | GET | `/api/testimonials` | Testimonios (demo) |
+| POST | `/api/match` | Cuestionario *Encuentra TU terapeuta*: devuelve hasta 3 terapeutas con puntaje y motivos. No guarda nada |
+| GET | `/api/therapists/:slug/slots` | Horas libres. Parámetros: `from`, `days` (máx. 30), `modality` |
+| POST | `/api/appointments` | Solicita una hora; queda `pending` hasta que el centro la confirme |
 | POST | `/api/contact` | Formulario de contacto |
 
-**Formulario de contacto:**
+**Match explicable:** el puntaje (0–100) suma temas (45), grupo etario (20), modalidad (15), horario (10) y preferencias (10). Grupo etario, modalidad y terapia de pareja son filtros duros; si nadie los cumple, se relajan en orden y la respuesta lo indica con `relaxed: true`. Cada resultado trae los motivos («coincide en: adolescentes, online, ansiedad»).
 
-- Exige consentimiento explícito y guarda la fecha y versión del aviso de privacidad.
-- Tiene rate limit nativo de Workers: 5 envíos por minuto por IP.
+**Agenda sin doble reserva:** las horas se calculan desde las reglas semanales de cada terapeuta, menos excepciones y citas activas, con 12 h de anticipación mínima y zona horaria `America/Santiago` (incluye cambio de horario). Al reservar, la API recalcula el horario (409 `SLOT_UNAVAILABLE`) y D1 lo garantiza con un índice único y triggers (409 `SLOT_TAKEN`) aunque lleguen dos solicitudes al mismo tiempo.
+
+**Formularios (contacto y agenda):**
+
+- Piden solo datos mínimos y exigen consentimiento explícito; guardan la fecha y versión del aviso de privacidad.
+- Tienen rate limit nativo de Workers (`FORM_LIMITER`): 5 envíos por minuto por IP.
 - Incluye un campo trampa invisible contra bots.
 - Los errores siempre tienen la forma `{ "error": { "code", "message", "details?" } }`.
 
@@ -112,7 +119,13 @@ Hay peticiones de ejemplo en [`apps/api/requests.http`](apps/api/requests.http),
 
 ## Frontend
 
-- **Rutas:** `/`, `/terapeutas` (filtros en la URL: `?edad=teen&modalidad=online&tema=…`), `/terapeutas/:slug`. Las secciones de fases futuras muestran «Muy pronto».
+- **Rutas:**
+  - `/`, `/terapeutas` (filtros en la URL: `?edad=teen&modalidad=online&tema=…`), `/terapeutas/:slug`.
+  - `/encuentra-tu-terapeuta`: cuestionario de 5 pasos con resultados y enlace directo a la agenda.
+  - `/agenda?terapeuta=…&modalidad=…`: terapeuta → día y hora → datos, con resumen fijo y aviso si alguien toma la hora antes.
+  - `/blog?categoria=…&pagina=…` y `/blog/:slug`: artículos en Markdown (sin HTML incrustado, así que no se puede inyectar código).
+  - `/contacto?motivo=enlace-vincular` (precarga la solicitud de asesoría) y `/privacidad`.
+  - Cada página secundaria se carga bajo demanda (code splitting).
 - **Bilingüe:** las claves de traducción están tipadas, y los perfiles traen título, enfoque y biografía en ES/EN. El idioma se detecta del navegador y se recuerda.
 - **Accesibilidad:**
   - Enlace para saltar al contenido y foco visible.

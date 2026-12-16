@@ -4,17 +4,56 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
 import { routes } from "../router";
 import {
+  blogCategoriesFixture,
+  blogPostFixture,
+  blogPostsFixture,
+  matchFixture,
+  slotsFixture,
   testimonialsFixture,
   therapistDetailFixture,
   therapistsFixture,
   topicsFixture,
 } from "./fixtures";
 
-type Handler = (url: URL) => { status: number; body: unknown } | undefined;
+type Handler = (url: URL, init?: RequestInit) => { status: number; body: unknown } | undefined;
 
 /** Respuestas por defecto de la API simulada (las mismas formas que valida el contrato Zod). */
 const defaultHandler: Handler = (url) => {
   const path = url.pathname;
+  if (path === "/api/match") return { status: 200, body: matchFixture };
+  if (/^\/api\/therapists\/[^/]+\/slots$/.test(path)) return { status: 200, body: slotsFixture };
+  if (path === "/api/appointments") {
+    const slot = slotsFixture.days[0]!.slots[0]!;
+    return {
+      status: 201,
+      body: {
+        reference: "A1B2C3D4",
+        status: "pending",
+        therapist: { slug: "matias-errazuriz", fullName: "Matías Errázuriz Vidal" },
+        startsAt: slot.startsAt,
+        endsAt: slot.endsAt,
+        modality: "online",
+      },
+    };
+  }
+  if (path === "/api/contact") return { status: 201, body: { ok: true } };
+  if (path === "/api/blog/categories") return { status: 200, body: blogCategoriesFixture };
+  if (path === "/api/blog/posts") {
+    const category = url.searchParams.get("category");
+    const items = blogPostsFixture.filter((p) => !category || p.category?.slug === category);
+    return {
+      status: 200,
+      body: { items, page: 1, pageSize: 6, total: items.length, totalPages: 1 },
+    };
+  }
+  if (path === `/api/blog/posts/${blogPostFixture.slug}`)
+    return { status: 200, body: blogPostFixture };
+  if (path.startsWith("/api/blog/posts/")) {
+    return {
+      status: 404,
+      body: { error: { code: "NOT_FOUND", message: "Artículo no encontrado" } },
+    };
+  }
   if (path === "/api/topics") return { status: 200, body: topicsFixture };
   if (path === "/api/testimonials") return { status: 200, body: testimonialsFixture };
   if (path === "/api/therapists") {
@@ -41,9 +80,9 @@ const defaultHandler: Handler = (url) => {
 
 /** Reemplaza fetch por una API simulada y devuelve el mock para inspeccionar las llamadas. */
 export function mockApi(override?: Handler) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://localhost");
-    const result = override?.(url) ?? defaultHandler(url);
+    const result = override?.(url, init) ?? defaultHandler(url, init);
     if (!result) throw new Error(`Petición no simulada: ${url.pathname}`);
     return new Response(JSON.stringify(result.body), {
       status: result.status,

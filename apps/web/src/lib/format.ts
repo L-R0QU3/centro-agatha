@@ -57,3 +57,48 @@ export function whatsappLink(phone: string): string {
 export function mapsLink(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
+
+const TZ = "America/Santiago";
+
+/** "martes 15 de diciembre" / "Tuesday, December 15" (hora de Santiago). */
+export function formatLongDate(iso: string, lang: Language): string {
+  const text = new Intl.DateTimeFormat(locale(lang), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: TZ,
+  }).format(new Date(iso));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** "09:00" en hora de Santiago. */
+export function formatTime(iso: string, lang: Language): string {
+  return new Intl.DateTimeFormat(locale(lang), {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: TZ,
+  }).format(new Date(iso));
+}
+
+/** Fecha de publicación: "11 dic 2026". */
+export function formatShortDate(iso: string, lang: Language): string {
+  return new Intl.DateTimeFormat(locale(lang), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: TZ,
+  }).format(new Date(iso));
+}
+
+/** Para el selector de días: { weekday: "mar", day: "15", month: "dic" } de una fecha YYYY-MM-DD. */
+export function dayParts(date: string, lang: Language) {
+  const d = new Date(`${date}T12:00:00Z`);
+  const fmt = (opts: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale(lang), { ...opts, timeZone: "UTC" }).format(d);
+  return {
+    weekday: fmt({ weekday: "short" }).replace(".", ""),
+    day: fmt({ day: "numeric" }),
+    month: fmt({ month: "short" }).replace(".", ""),
+  };
+}

@@ -1,7 +1,26 @@
 import {
   apiErrorSchema,
+  type AppointmentInput,
+  appointmentResponseSchema,
+  type AppointmentResponse,
+  type BlogCategory,
+  blogCategorySchema,
+  type BlogListQuery,
+  type BlogPost,
+  blogPostSchema,
+  blogPostSummarySchema,
+  type BlogPostSummary,
   centerInfoResponseSchema,
   type CenterInfoResponse,
+  type ContactInput,
+  type MatchInput,
+  matchResponseSchema,
+  type MatchResponse,
+  type Modality,
+  type Paginated,
+  paginatedSchema,
+  slotsResponseSchema,
+  type SlotsResponse,
   testimonialSchema,
   type Testimonial,
   therapistDetailSchema,
@@ -14,30 +33,35 @@ import {
 } from "@centro-agatha/shared";
 import { z } from "zod";
 
-/** Base de la API: vacía = mismo origen (proxy de Vite en dev, rewrite de Vercel/nginx en prod). */
+/** Base de la API: vacía = mismo origen (el Worker sirve la web y /api en el mismo dominio). */
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
-/** Error de la API con su código HTTP (p. ej. 404) para que la UI decida qué mostrar. */
+export interface FieldError {
+  path: string;
+  message: string;
+}
+
+/** Error de la API con su código HTTP y, si aplica, el detalle por campo. */
 export class ApiRequestError extends Error {
   constructor(
     public readonly status: number,
     message: string,
     public readonly code = "ERROR",
+    public readonly details: FieldError[] = [],
   ) {
     super(message);
     this.name = "ApiRequestError";
   }
 }
 
-/** GET a la API, validando la respuesta con el contrato Zod compartido. */
-export async function getJson<T extends z.ZodType>(
+async function request<T extends z.ZodType>(
   path: string,
   schema: T,
-  signal?: AbortSignal,
+  init: RequestInit = {},
 ): Promise<z.output<T>> {
   const res = await fetch(`${API_BASE}${path}`, {
-    signal,
-    headers: { Accept: "application/json" },
+    ...init,
+    headers: { Accept: "application/json", ...init.headers },
   });
   const data: unknown = await res.json().catch(() => null);
 
@@ -47,17 +71,33 @@ export async function getJson<T extends z.ZodType>(
       res.status,
       parsed.success ? parsed.data.error.message : `Error ${res.status}`,
       parsed.success ? parsed.data.error.code : "ERROR",
+      parsed.success ? (parsed.data.error.details ?? []) : [],
     );
   }
   return schema.parse(data);
 }
 
-function toQueryString(params: Record<string, string | undefined>): string {
+/** GET validando la respuesta con el contrato Zod compartido. */
+export const getJson = <T extends z.ZodType>(path: string, schema: T, signal?: AbortSignal) =>
+  request(path, schema, { signal });
+
+const postJson = <T extends z.ZodType>(path: string, body: unknown, schema: T) =>
+  request(path, schema, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+function toQueryString(params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") search.set(key, String(value));
+  }
   const qs = search.toString();
   return qs ? `?${qs}` : "";
 }
+
+const okSchema = z.object({ ok: z.literal(true) });
 
 export const api = {
   center: (signal?: AbortSignal): Promise<CenterInfoResponse> =>
@@ -78,4 +118,39 @@ export const api = {
 
   testimonials: (signal?: AbortSignal): Promise<Testimonial[]> =>
     getJson("/api/testimonials", z.array(testimonialSchema), signal),
+
+  match: (input: MatchInput): Promise<MatchResponse> =>
+    postJson("/api/match", input, matchResponseSchema),
+
+  slots: (
+    slug: string,
+    query: { modality?: Modality; days?: number } = {},
+    signal?: AbortSignal,
+  ): Promise<SlotsResponse> =>
+    getJson(
+      `/api/therapists/${encodeURIComponent(slug)}/slots${toQueryString(query)}`,
+      slotsResponseSchema,
+      signal,
+    ),
+
+  createAppointment: (input: AppointmentInput): Promise<AppointmentResponse> =>
+    postJson("/api/appointments", input, appointmentResponseSchema),
+
+  blogCategories: (signal?: AbortSignal): Promise<BlogCategory[]> =>
+    getJson("/api/blog/categories", z.array(blogCategorySchema), signal),
+
+  blogPosts: (
+    query: Partial<BlogListQuery>,
+    signal?: AbortSignal,
+  ): Promise<Paginated<BlogPostSummary>> =>
+    getJson(
+      `/api/blog/posts${toQueryString({ ...query })}`,
+      paginatedSchema(blogPostSummarySchema),
+      signal,
+    ),
+
+  blogPost: (slug: string, signal?: AbortSignal): Promise<BlogPost> =>
+    getJson(`/api/blog/posts/${encodeURIComponent(slug)}`, blogPostSchema, signal),
+
+  contact: (input: ContactInput) => postJson("/api/contact", input, okSchema),
 };

@@ -320,7 +320,7 @@ describe("POST /api/contact", () => {
   });
 
   it("limita la cantidad de envíos por IP (429)", async () => {
-    const env = { ...ctx.env, CONTACT_LIMITER: fakeLimiter(2) };
+    const env = { ...ctx.env, FORM_LIMITER: fakeLimiter(2) };
     const send = () =>
       ctx.app.request(
         "/api/contact",

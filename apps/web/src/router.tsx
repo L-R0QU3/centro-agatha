@@ -5,11 +5,17 @@ import { Layout } from "./components/layout/Layout";
 import { Container } from "./components/ui";
 import { LoadingBlock } from "./components/ui/QueryState";
 import HomePage from "./pages/home/HomePage";
-import { ComingSoonPage, NotFoundPage } from "./pages/SimplePages";
+import { NotFoundPage } from "./pages/SimplePages";
 
 // Las páginas secundarias se cargan bajo demanda (code splitting)
 const TherapistsPage = lazy(() => import("./pages/TherapistsPage"));
 const TherapistProfilePage = lazy(() => import("./pages/TherapistProfilePage"));
+const MatchPage = lazy(() => import("./pages/MatchPage"));
+const BookingPage = lazy(() => import("./pages/BookingPage"));
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 
 const withSuspense = (node: ReactNode) => (
   <Suspense
@@ -32,13 +38,12 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: "terapeutas", element: withSuspense(<TherapistsPage />) },
       { path: "terapeutas/:slug", element: withSuspense(<TherapistProfilePage />) },
-      {
-        path: "encuentra-tu-terapeuta",
-        element: <ComingSoonPage phase="match" titleKey="nav.match" />,
-      },
-      { path: "agenda", element: <ComingSoonPage phase="agenda" titleKey="nav.book" /> },
-      { path: "blog", element: <ComingSoonPage phase="blog" titleKey="nav.blog" /> },
-      { path: "contacto", element: <ComingSoonPage phase="contact" titleKey="nav.contact" /> },
+      { path: "encuentra-tu-terapeuta", element: withSuspense(<MatchPage />) },
+      { path: "agenda", element: withSuspense(<BookingPage />) },
+      { path: "blog", element: withSuspense(<BlogPage />) },
+      { path: "blog/:slug", element: withSuspense(<BlogPostPage />) },
+      { path: "contacto", element: withSuspense(<ContactPage />) },
+      { path: "privacidad", element: withSuspense(<PrivacyPage />) },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

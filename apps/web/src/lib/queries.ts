@@ -1,4 +1,4 @@
-import type { TherapistFilters } from "@centro-agatha/shared";
+import type { Modality, TherapistFilters } from "@centro-agatha/shared";
 import { keepPreviousData, QueryClient, useQuery } from "@tanstack/react-query";
 import { api, ApiRequestError } from "./api";
 
@@ -56,4 +56,31 @@ export const useTestimonials = () =>
   useQuery({
     queryKey: queryKeys.testimonials,
     queryFn: ({ signal }) => api.testimonials(signal),
+  });
+
+export const useSlots = (slug: string | undefined, modality: Modality | undefined) =>
+  useQuery({
+    queryKey: ["slots", slug, modality] as const,
+    queryFn: ({ signal }) => api.slots(slug ?? "", { modality, days: 14 }, signal),
+    enabled: Boolean(slug && modality),
+    staleTime: 30_000,
+  });
+
+export const useBlogCategories = () =>
+  useQuery({
+    queryKey: ["blog-categories"],
+    queryFn: ({ signal }) => api.blogCategories(signal),
+  });
+
+export const useBlogPosts = (category: string | undefined, page: number) =>
+  useQuery({
+    queryKey: ["blog-posts", category, page] as const,
+    queryFn: ({ signal }) => api.blogPosts({ category, page, pageSize: 6 }, signal),
+    placeholderData: keepPreviousData,
+  });
+
+export const useBlogPost = (slug: string) =>
+  useQuery({
+    queryKey: ["blog-post", slug],
+    queryFn: ({ signal }) => api.blogPost(slug, signal),
   });

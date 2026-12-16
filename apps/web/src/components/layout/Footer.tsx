@@ -92,11 +92,17 @@ export function Footer() {
 
       <div className="border-t border-white/15 bg-plum-deep">
         <Container className="flex flex-col gap-2 py-5 text-sm text-white/75 md:flex-row md:items-center md:justify-between">
-          <p className="flex items-center gap-2">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Info aria-hidden="true" className="h-4 w-4 shrink-0 text-lilac" />
             {t("footer.disclaimer")}
+            <span aria-hidden="true" className="hidden md:inline">
+              ·
+            </span>
+            <Link to="/privacidad" className="underline-offset-2 hover:text-white hover:underline">
+              {t("footer.privacy")}
+            </Link>
           </p>
-          <p>
+          <p className="md:max-w-md md:text-right">
             {t("footer.credits")}{" "}
             <a
               href="https://www.luisroque.cl"
