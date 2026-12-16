@@ -7,9 +7,15 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json",
+    "deploy": "vite build && wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:migrate": "wrangler d1 migrations apply centro-agatha --local",
+    "db:migrate:remote": "wrangler d1 migrations apply centro-agatha --remote",
+    "db:seed": "pnpm --filter @centro-agatha/api seed:sql && wrangler d1 execute centro-agatha --local --file=../api/.seed/seed.sql",
+    "db:seed:remote": "pnpm --filter @centro-agatha/api seed:sql && wrangler d1 execute centro-agatha --remote --file=../api/.seed/seed.sql",
+    "cf-typegen": "wrangler types"
   },
   "dependencies": {
     "@fontsource-variable/ruda": "^5.3.1",
@@ -26,7 +32,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@centro-agatha/api": "workspace:*",
     "@centro-agatha/shared": "workspace:*",
+    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/workers-types": "^5.20261214.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -37,6 +46,7 @@
     "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   }
 }

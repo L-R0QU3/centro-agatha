@@ -7,7 +7,14 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["**/dist/**", "**/coverage/**", "**/node_modules/**", "**/*.d.ts"],
+    ignores: [
+      "**/dist/**",
+      "**/coverage/**",
+      "**/node_modules/**",
+      "**/*.d.ts",
+      "**/.wrangler/**",
+      "apps/api/.seed/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -21,11 +28,17 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/api/**/*.ts", "packages/**/*.ts", "*.js"],
+    // API y Worker: corren en Cloudflare Workers (APIs web estándar)
+    files: ["apps/api/src/**/*.ts", "apps/web/worker/**/*.ts", "packages/**/*.ts"],
+    languageOptions: { globals: { ...globals.worker, ...globals.serviceworker } },
+  },
+  {
+    // Tests, scripts y archivos de configuración: corren en Node
+    files: ["apps/api/test/**/*.ts", "apps/api/scripts/**/*.ts", "**/*.config.ts", "*.js"],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ["apps/web/**/*.{ts,tsx}"],
+    files: ["apps/web/src/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
     plugins: {
       "react-hooks": reactHooks,

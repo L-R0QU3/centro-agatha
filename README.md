@@ -3,76 +3,98 @@
 > Propuesta desarrollada para **Centro Agatha** en 2024 junto a **Innovo Soluciones**, reconstruida con mi stack actual.
 > **Proyecto de portafolio — no es el sitio oficial del centro.**
 
-Aplicación full stack para un centro de psicología: sitio institucional, sistema de *match* terapeuta–paciente, agenda en línea, blog y panel de administración.
+Aplicación full stack para un centro de psicología: sitio institucional bilingüe, directorio de terapeutas, sistema de *match* terapeuta–paciente, agenda en línea, blog y panel de administración. Corre completa sobre **Cloudflare**: un Worker sirve la web y la API, y los datos viven en **D1**.
 
-🚧 **Estado:** fase 3 de 9 (base de datos, API pública y sitio: Inicio y Terapeutas, en ES/EN). El README completo, con capturas y arquitectura, llega en la fase 9.
+🚧 **Estado:** en desarrollo (fase 3.5 de 9).
+
+- **Listo:** sitio con Inicio, Terapeutas y perfiles en ES/EN; API pública; base de datos D1 con integridad garantizada; tests y CI.
+- **Siguiente:** Match, agenda, panel admin, blog y contacto.
+
+## Contexto: de 2024 a 2026
+
+En 2024 el centro gestionaba todo con Instagram, Linktree y Google Calendar. La propuesta original fue un sitio en WordPress + Elementor que nunca llegó a lanzarse. Esta versión conserva su identidad visual: paleta, logo, textos institucionales y la frase de Viktor Frankl. La diferencia es que la reconstruye como una aplicación real, con datos, reglas de negocio y pruebas automatizadas.
 
 ## Stack
 
 | Capa | Tecnologías |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, Framer Motion, Lucide, i18next (ES/EN) |
-| Backend | Node.js 22, Express 5, TypeScript, Zod, Drizzle ORM (JWT desde la fase 6) |
-| Base de datos | PostgreSQL 17 |
-| Calidad | Vitest, Supertest, React Testing Library, ESLint, Prettier, GitHub Actions |
-| Infraestructura | pnpm workspaces, Docker Compose · Vercel + Render + Supabase |
+| API | Hono sobre Cloudflare Workers, TypeScript, Zod |
+| Base de datos | Cloudflare D1 (SQLite) + Drizzle ORM, con migraciones SQL versionadas |
+| Contratos | Esquemas Zod compartidos entre web y API (monorepo pnpm) |
+| Calidad | Vitest, React Testing Library, D1 local con Wrangler/Miniflare, ESLint, Prettier, GitHub Actions |
+| Infraestructura | Cloudflare Workers (assets + API) · D1 · Workers Rate Limiting · Cloudflare Builds |
 
-## Estructura
+## Arquitectura
 
 ```
-apps/web         Frontend (React + Vite)
-apps/api         API REST (Express)
-packages/shared  Esquemas Zod y tipos compartidos entre web y api
+                ┌──────────────── Cloudflare Worker: centro-agatha ────────────────┐
+ Navegador ───▶ │  /*      → assets estáticos (React SPA, generado por Vite)       │
+                │  /api/*  → Hono (apps/api) ──▶ Drizzle ──▶ D1 (SQLite)           │
+                │                          └──▶ Rate Limiting (formulario)         │
+                └──────────────────────────────────────────────────────────────────┘
 ```
 
-## Requisitos
+- La web y la API comparten dominio: no hace falta CORS y las cookies del panel (fase 6) serán de primera parte.
+- En local, el plugin de Cloudflare para Vite ejecuta el mismo Worker con un D1 local. `pnpm dev` levanta todo, sin Docker.
 
-- Node.js 22 o superior y pnpm 10 (`corepack enable`)
-- Docker (Docker Desktop o Docker Engine en WSL)
-
-## Cómo correrlo
-
-### Opción A — todo en Docker
-
-```bash
-cp .env.example .env
-docker compose up -d --build
+```
+apps/web         React + Vite, y el Worker (worker/index.ts, wrangler.jsonc)
+apps/api         API Hono: rutas, servicios, esquema Drizzle, migraciones D1, seed
+packages/shared  Contratos Zod, tipos y lógica compartida (horarios, zona horaria)
 ```
 
-- Web: http://localhost:8080
-- API: http://localhost:4001/api/health (puerto 4001 para no chocar con `pnpm dev`)
+## Cómo correrlo en local
 
-La API aplica las migraciones al arrancar. Para cargar los datos de demostración:
-
-```bash
-docker compose exec api node dist/seed.js
-```
-
-### Opción B — desarrollo con recarga en caliente
+Requisitos: Node.js 22 y pnpm 10 (`npm install -g pnpm@10`).
 
 ```bash
 pnpm install
-cp .env.example .env
-pnpm db:up        # solo PostgreSQL en Docker (puerto 5433 en tu PC)
-pnpm db:migrate   # aplica las migraciones
+pnpm db:migrate   # crea las tablas en el D1 local (apps/web/.wrangler)
 pnpm db:seed      # carga los datos de demostración
-pnpm dev
+pnpm dev          # http://localhost:5173 (web + API + D1)
 ```
 
-- Web: http://localhost:5173 (Vite redirige `/api` a la API)
-- API: http://localhost:4000/api/health
+| Comando | Qué hace |
+|---|---|
+| `pnpm dev` | Web, API y D1 local en http://localhost:5173 |
+| `pnpm check` | Lint, formato, tipos y todos los tests (lo mismo que corre el CI) |
+| `pnpm test` | Tests de todos los paquetes (la API se prueba contra un D1 real en memoria) |
+| `pnpm build` | Build de producción (assets + Worker) |
+| `pnpm db:generate` | Genera una migración nueva tras cambiar `apps/api/src/db/schema.ts` |
+| `pnpm db:migrate` / `db:migrate:remote` | Aplica migraciones al D1 local / de Cloudflare |
+| `pnpm db:seed` / `db:seed:remote` | Carga los datos demo en el D1 local / de Cloudflare |
+| `pnpm run deploy` | Build y deploy del Worker con Wrangler (ojo: `run`, porque `pnpm deploy` es otro comando de pnpm) |
+
+## Base de datos (D1)
+
+Tablas: `therapists`, `topics`, `therapist_topics`, `availability_rules`, `availability_exceptions`, `appointments`, `blog_categories`, `blog_posts`, `testimonials`, `contact_messages` y `admins`.
+
+**Cero dobles reservas, garantizado por la propia base de datos:**
+
+- Un índice único parcial impide dos citas activas (`pending` o `confirmed`) del mismo terapeuta con el mismo inicio.
+- Unos **triggers** rechazan cualquier **solapamiento** (`APPOINTMENT_OVERLAP`), aunque las citas empiecen a horas distintas, tanto al crear como al mover una cita. Las citas canceladas liberan el bloque.
+- SQLite no tiene las restricciones de exclusión de PostgreSQL, así que se implementó con triggers y se probó caso por caso.
+
+**Otras reglas en la base de datos:**
+
+- Restricciones `CHECK` para enums, horarios `HH:MM` con inicio antes del término, pesos de temas entre 1 y 3, y artículos publicados con fecha.
+- Triggers que validan los arreglos JSON (grupos etarios y modalidades).
+- Claves foráneas activas.
+
+El seed es idempotente y genera **SQL**. Así el mismo seed sirve para los tests, el D1 local y el D1 en Cloudflare. No modifica admins ni mensajes de contacto.
 
 ## API pública
 
-Todas las respuestas se validan contra contratos Zod compartidos (`packages/shared/src/api.ts`), los mismos que usará el frontend.
+Todas las respuestas se validan contra contratos Zod compartidos (`packages/shared/src/api.ts`), los mismos que usa el frontend.
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/health` | Estado de la API y la base de datos |
+| GET | `/api/health` | Estado de la API y de D1 |
 | GET | `/api/center` | Dirección, horario, contacto (ficticio) y aviso de portafolio |
 | GET | `/api/topics` | Motivos generales de consulta |
 | GET | `/api/therapists` | Terapeutas activos. Filtros: `ageGroup`, `modality`, `topic` |
-| GET | `/api/therapists/:slug` | Perfil con horario semanal |
+| GET | `/api/therapists/:slug` | Perfil bilingüe con horario semanal |
 | GET | `/api/blog/categories` | Categorías con conteo de artículos |
 | GET | `/api/blog/posts` | Artículos publicados, paginados. Filtros: `category`, `page`, `pageSize` |
 | GET | `/api/blog/posts/:slug` | Artículo completo |
@@ -82,59 +104,51 @@ Todas las respuestas se validan contra contratos Zod compartidos (`packages/shar
 **Formulario de contacto:**
 
 - Exige consentimiento explícito y guarda la fecha y versión del aviso de privacidad.
-- Tiene rate limit de 5 envíos cada 15 minutos por IP.
+- Tiene rate limit nativo de Workers: 5 envíos por minuto por IP.
 - Incluye un campo trampa invisible contra bots.
-- Los mensajes no se envían a nadie: quedan en el panel de administración (fase 6).
-
-Los errores siempre tienen la misma forma: `{ "error": { "code", "message", "details?" } }`.
+- Los errores siempre tienen la forma `{ "error": { "code", "message", "details?" } }`.
 
 Hay peticiones de ejemplo en [`apps/api/requests.http`](apps/api/requests.http), para usarlas con la extensión REST Client de VS Code.
-
-## Base de datos
-
-PostgreSQL 17 con **Drizzle ORM**. El esquema está en `apps/api/src/db/schema.ts` y las migraciones SQL versionadas en `apps/api/drizzle/`.
-
-Tablas: `therapists`, `topics`, `therapist_topics`, `availability_rules`, `availability_exceptions`, `appointments`, `blog_categories`, `blog_posts`, `testimonials`, `contact_messages` y `admins`.
-
-**Cero dobles reservas, garantizado por la propia base de datos:**
-
-- Un índice único parcial impide dos citas activas (`pending` o `confirmed`) del mismo terapeuta con el mismo inicio.
-- Una restricción de exclusión (`EXCLUDE USING gist` con `tstzrange`) impide además cualquier **solapamiento**, aunque las citas empiecen a horas distintas. Las citas canceladas liberan el bloque.
-
-Otras reglas viven en restricciones `CHECK`: horarios con inicio antes del término, pesos de temas entre 1 y 3 y artículos publicados con fecha.
-
-| Comando | Qué hace |
-|---|---|
-| `pnpm db:up` | Levanta solo PostgreSQL en Docker |
-| `pnpm db:migrate` | Aplica las migraciones pendientes |
-| `pnpm db:seed` | Carga los datos de demostración (idempotente; no toca admins ni mensajes) |
-| `pnpm db:reset` | Borra todo, migra desde cero y vuelve a cargar los datos (solo desarrollo) |
-| `pnpm db:studio` | Abre Drizzle Studio para explorar los datos |
-| `pnpm db:generate` | Genera una migración nueva tras cambiar el esquema |
-
-## Scripts
-
-| Comando | Qué hace |
-|---|---|
-| `pnpm dev` | API y web en modo desarrollo |
-| `pnpm test` | Tests unitarios de todos los paquetes |
-| `pnpm test:integration` | Tests contra PostgreSQL real (requiere `pnpm db:up`) |
-| `pnpm lint` / `pnpm format` | ESLint / Prettier |
-| `pnpm typecheck` | Revisión de tipos en todo el monorepo |
-| `pnpm check` | Lint + formato + tipos + tests (lo mismo que corre el CI) |
-| `pnpm build` | Build de producción |
 
 ## Frontend
 
 - **Rutas:** `/`, `/terapeutas` (filtros en la URL: `?edad=teen&modalidad=online&tema=…`), `/terapeutas/:slug`. Las secciones de fases futuras muestran «Muy pronto».
-- **Datos:** TanStack Query sobre un cliente que valida cada respuesta con los contratos Zod compartidos.
-- **Bilingüe:** todos los textos de la interfaz están en `apps/web/src/i18n` (ES/EN, con claves tipadas). Los perfiles de terapeutas traen título, enfoque y biografía en ambos idiomas. El idioma se detecta del navegador y se recuerda.
+- **Bilingüe:** las claves de traducción están tipadas, y los perfiles traen título, enfoque y biografía en ES/EN. El idioma se detecta del navegador y se recuerda.
 - **Accesibilidad:**
-  - Enlace para saltar al contenido.
-  - Foco visible.
+  - Enlace para saltar al contenido y foco visible.
   - Roles ARIA en filtros, pestañas y menú.
   - Animaciones que respetan «reducir movimiento».
   - Contraste AA con la paleta original.
+
+## Deploy en Cloudflare
+
+1. Crea la base de datos y copia el `database_id` que entrega en `apps/web/wrangler.jsonc`:
+   ```bash
+   pnpm --filter @centro-agatha/web exec wrangler login
+   pnpm --filter @centro-agatha/web exec wrangler d1 create centro-agatha
+   ```
+2. Aplica migraciones y datos demo en la base remota:
+   ```bash
+   pnpm db:migrate:remote
+   pnpm db:seed:remote
+   ```
+3. Despliega, con una de estas dos opciones:
+   - **Manual:** `pnpm run deploy`.
+   - **Automático:** conecta el repo en **Workers & Pages → Create → Import a repository**:
+
+     | Campo | Valor |
+     |---|---|
+     | Root directory | `apps/web` |
+     | Build command | `pnpm build` |
+     | Deploy command | `npx wrangler deploy` |
+
+Las migraciones nuevas se aplican con `pnpm db:migrate:remote` antes del deploy que las necesite.
+
+## Privacidad y datos de demostración
+
+- Los terapeutas, testimonios, artículos y citas de ejemplo son **ficticios** y están marcados como datos de demostración.
+- El sitio pide solo datos mínimos de contacto. No guarda diagnósticos ni historia clínica, y las respuestas del cuestionario de *match* no se almacenan.
+- El correo y el WhatsApp publicados son ficticios, para que nadie contacte al centro real por error.
 
 ## Créditos y licencias
 
@@ -144,21 +158,6 @@ Otras reglas viven en restricciones `CHECK`: horarios con inicio antes del térm
   - Avatares abstractos y formas decorativas hechos para este proyecto. No hay fotos ni datos de personas reales.
 - **Íconos:** [Lucide](https://lucide.dev) (ISC).
 - **Logo y paleta:** identidad de Centro Agatha de la propuesta original de 2024. Se usan solo para presentar este proyecto de portafolio.
-
-## Solución de problemas
-
-**`password authentication failed for user "agatha"` al correr `pnpm db:migrate` desde Windows**
-Otro PostgreSQL está respondiendo en ese puerto: una instalación nativa de Windows o el contenedor de otro proyecto. Por eso este proyecto expone su base en el **puerto 5433** (`POSTGRES_PORT` en `.env`). Revisa qué ocupa el puerto con `netstat -ano | findstr :5433`.
-
-**`Ruta no encontrada` en endpoints que sí existen**
-Probablemente estás hablando con un contenedor de Docker construido con una versión anterior. La API de Docker usa el puerto **4001** y la de `pnpm dev` el **4000**. Para actualizar el contenedor, corre `docker compose up -d --build`.
-
-**Después de cambiar `POSTGRES_PORT`**, recrea el contenedor con `docker compose up -d db`.
-
-## Privacidad y datos de demostración
-
-- Los terapeutas, testimonios y artículos son **ficticios** y están marcados como datos de demostración.
-- El sitio pide solo datos mínimos de contacto. No guarda diagnósticos ni historia clínica, y las respuestas del cuestionario de *match* no se almacenan.
 
 ## Autor
 

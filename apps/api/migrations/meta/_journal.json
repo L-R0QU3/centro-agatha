@@ -1,26 +1,26 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "sqlite",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1797259898451,
+      "version": "6",
+      "when": 1797402824532,
       "tag": "0000_init",
       "breakpoints": true
     },
     {
       "idx": 1,
-      "version": "7",
-      "when": 1797259906583,
+      "version": "6",
+      "when": 1797402825505,
       "tag": "0001_no_overlapping_appointments",
       "breakpoints": true
     },
     {
       "idx": 2,
-      "version": "7",
-      "when": 1797263571218,
-      "tag": "0002_therapist_title_approach_i18n",
+      "version": "6",
+      "when": 1797402826348,
+      "tag": "0002_validate_therapist_arrays",
       "breakpoints": true
     }
   ]

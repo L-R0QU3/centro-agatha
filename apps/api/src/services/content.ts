@@ -9,7 +9,7 @@ import type {
   Topic,
 } from "@centro-agatha/shared";
 import { PRIVACY_POLICY_VERSION } from "@centro-agatha/shared";
-import { and, asc, count, desc, eq, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, lte, type SQL } from "drizzle-orm";
 import type { Db } from "../db/client";
 import {
   blogCategories,
@@ -37,7 +37,7 @@ export async function listTopics(db: Db): Promise<Topic[]> {
 
 /** Solo artículos publicados cuya fecha de publicación ya llegó. */
 const isVisible = () =>
-  and(eq(blogPosts.status, "published"), lte(blogPosts.publishedAt, sql`now()`));
+  and(eq(blogPosts.status, "published"), lte(blogPosts.publishedAt, new Date()));
 
 export async function listBlogCategories(db: Db): Promise<BlogCategory[]> {
   const rows = await db

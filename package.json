@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Centro Agatha — propuesta 2024 (Innovo Soluciones) reconstruida como aplicación full stack. Proyecto de portafolio de RØQUE.",
+  "description": "Centro Agatha — propuesta 2024 (Innovo Soluciones) reconstruida como aplicación full stack sobre Cloudflare (Workers + D1). Proyecto de portafolio de RØQUE.",
   "author": "Luis Roque (RØQUE) <https://www.luisroque.cl>",
   "license": "MIT",
   "packageManager": "pnpm@10.34.10",
@@ -11,25 +11,21 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @centro-agatha/api --filter @centro-agatha/web dev",
-    "dev:api": "pnpm --filter @centro-agatha/api dev",
-    "dev:web": "pnpm --filter @centro-agatha/web dev",
-    "build": "pnpm -r build",
+    "dev": "pnpm --filter @centro-agatha/web dev",
+    "build": "pnpm --filter @centro-agatha/web build",
+    "deploy": "pnpm --filter @centro-agatha/web run deploy",
     "test": "pnpm -r test",
-    "test:integration": "pnpm --filter @centro-agatha/api test:integration",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
-    "db:up": "docker compose up -d db",
-    "db:down": "docker compose stop db",
     "db:generate": "pnpm --filter @centro-agatha/api db:generate",
-    "db:migrate": "pnpm --filter @centro-agatha/api db:migrate",
-    "db:seed": "pnpm --filter @centro-agatha/api db:seed",
-    "db:reset": "pnpm --filter @centro-agatha/api db:reset",
-    "db:studio": "pnpm --filter @centro-agatha/api db:studio"
+    "db:migrate": "pnpm --filter @centro-agatha/web db:migrate",
+    "db:migrate:remote": "pnpm --filter @centro-agatha/web db:migrate:remote",
+    "db:seed": "pnpm --filter @centro-agatha/web db:seed",
+    "db:seed:remote": "pnpm --filter @centro-agatha/web db:seed:remote"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -44,7 +40,9 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "esbuild"
+      "esbuild",
+      "workerd",
+      "sharp"
     ]
   }
 }

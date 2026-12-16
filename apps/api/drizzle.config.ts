@@ -1,18 +1,15 @@
-import { existsSync } from "node:fs";
 import { defineConfig } from "drizzle-kit";
 
-// drizzle-kit no carga .env por sí solo: usamos el de apps/api o el de la raíz.
-for (const file of [".env", "../../.env"]) {
-  if (!process.env.DATABASE_URL && existsSync(file)) process.loadEnvFile(file);
-}
-
+/**
+ * drizzle-kit solo se usa para GENERAR migraciones SQL a partir del esquema.
+ * Las migraciones las aplica Wrangler sobre D1:
+ *   local  → pnpm db:migrate
+ *   remota → pnpm db:migrate:remote
+ */
 export default defineConfig({
-  dialect: "postgresql",
+  dialect: "sqlite",
   schema: "./src/db/schema.ts",
-  out: "./drizzle",
-  dbCredentials: {
-    url: process.env.DATABASE_URL ?? "postgres://agatha:agatha_dev@localhost:5433/centro_agatha",
-  },
+  out: "./migrations",
   strict: true,
   verbose: true,
 });

@@ -1,7 +1,7 @@
 # Peticiones de ejemplo para la extensión "REST Client" de VS Code (humao.rest-client).
-# Haz clic en "Send Request" sobre cada bloque. La API debe estar corriendo (pnpm dev).
+# Haz clic en "Send Request" sobre cada bloque. Requiere `pnpm dev` (web + API + D1 local en el mismo puerto).
 
-@api = http://localhost:4000/api
+@api = http://localhost:5173/api
 
 ### Estado de la API
 GET {{api}}/health

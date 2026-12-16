@@ -8,9 +8,9 @@ import {
   PRIVACY_POLICY_VERSION,
   therapistFiltersSchema,
 } from "@centro-agatha/shared";
-import { Router } from "express";
+import { Hono } from "hono";
 import { z } from "zod";
-import type { Db } from "../db/client";
+import type { AppEnv } from "../env";
 import { publicCache } from "../lib/cache";
 import { NotFoundError } from "../lib/errors";
 import { parseInput } from "../lib/validate";
@@ -30,12 +30,11 @@ const slugParams = z.object({
     .max(120),
 });
 
-/** Rutas de solo lectura del sitio público. */
-export function publicRouter(db: Db): Router {
-  const router = Router();
-  const cached = publicCache(60);
+const cached = publicCache(60);
 
-  router.get("/center", cached, (_req, res) => {
+/** Rutas de solo lectura del sitio público. */
+export const publicRoutes = new Hono<AppEnv>()
+  .get("/center", cached, (c) => {
     const body: CenterInfoResponse = {
       ...CENTER_INFO,
       timezone: CENTER_TIMEZONE,
@@ -43,44 +42,28 @@ export function publicRouter(db: Db): Router {
       privacyPolicyVersion: PRIVACY_POLICY_VERSION,
       disclaimer: PORTFOLIO_DISCLAIMER,
     };
-    res.json(body);
-  });
-
-  router.get("/topics", cached, async (_req, res) => {
-    res.json(await listTopics(db));
-  });
-
-  router.get("/therapists", cached, async (req, res) => {
-    const filters = parseInput(therapistFiltersSchema, req.query);
-    res.json(await listTherapists(db, filters));
-  });
-
-  router.get("/therapists/:slug", cached, async (req, res) => {
-    const { slug } = parseInput(slugParams, req.params);
-    const therapist = await getTherapistBySlug(db, slug);
+    return c.json(body);
+  })
+  .get("/topics", cached, async (c) => c.json(await listTopics(c.var.db)))
+  .get("/therapists", cached, async (c) => {
+    const filters = parseInput(therapistFiltersSchema, c.req.query());
+    return c.json(await listTherapists(c.var.db, filters));
+  })
+  .get("/therapists/:slug", cached, async (c) => {
+    const { slug } = parseInput(slugParams, c.req.param());
+    const therapist = await getTherapistBySlug(c.var.db, slug);
     if (!therapist) throw new NotFoundError("Terapeuta no encontrado");
-    res.json(therapist);
-  });
-
-  router.get("/blog/categories", cached, async (_req, res) => {
-    res.json(await listBlogCategories(db));
-  });
-
-  router.get("/blog/posts", cached, async (req, res) => {
-    const query = parseInput(blogListQuerySchema, req.query);
-    res.json(await listBlogPosts(db, query));
-  });
-
-  router.get("/blog/posts/:slug", cached, async (req, res) => {
-    const { slug } = parseInput(slugParams, req.params);
-    const post = await getBlogPostBySlug(db, slug);
+    return c.json(therapist);
+  })
+  .get("/blog/categories", cached, async (c) => c.json(await listBlogCategories(c.var.db)))
+  .get("/blog/posts", cached, async (c) => {
+    const query = parseInput(blogListQuerySchema, c.req.query());
+    return c.json(await listBlogPosts(c.var.db, query));
+  })
+  .get("/blog/posts/:slug", cached, async (c) => {
+    const { slug } = parseInput(slugParams, c.req.param());
+    const post = await getBlogPostBySlug(c.var.db, slug);
     if (!post) throw new NotFoundError("Artículo no encontrado");
-    res.json(post);
-  });
-
-  router.get("/testimonials", cached, async (_req, res) => {
-    res.json(await listTestimonials(db));
-  });
-
-  return router;
-}
+    return c.json(post);
+  })
+  .get("/testimonials", cached, async (c) => c.json(await listTestimonials(c.var.db)));

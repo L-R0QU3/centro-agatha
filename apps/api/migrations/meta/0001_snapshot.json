@@ -1,515 +1,502 @@
 {
-  "id": "d2a89758-4400-467e-a7ee-cde8929df2a2",
-  "prevId": "0b762f2c-f1d1-49cc-a2e6-f8a1013493f4",
-  "version": "7",
-  "dialect": "postgresql",
+  "id": "89725de3-f63b-486a-8471-7ecfc085e057",
+  "prevId": "f874d2a4-b98d-47db-9e56-c23f6b5f2b21",
+  "version": "6",
+  "dialect": "sqlite",
   "tables": {
-    "public.admins": {
+    "admins": {
       "name": "admins",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "email": {
           "name": "email",
-          "type": "varchar(254)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "password_hash": {
           "name": "password_hash",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "name": {
           "name": "name",
-          "type": "varchar(120)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "last_login_at": {
           "name": "last_login_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
+      "indexes": {
         "admins_email_unique": {
           "name": "admins_email_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "email"
-          ]
+          ],
+          "isUnique": true
         }
       },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
-    "public.appointments": {
+    "appointments": {
       "name": "appointments",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "therapist_id": {
           "name": "therapist_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "starts_at": {
           "name": "starts_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "ends_at": {
           "name": "ends_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "modality": {
           "name": "modality",
-          "type": "modality",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "status": {
           "name": "status",
-          "type": "appointment_status",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": "'pending'"
         },
         "patient_name": {
           "name": "patient_name",
-          "type": "varchar(120)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "patient_email": {
           "name": "patient_email",
-          "type": "varchar(254)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "patient_phone": {
           "name": "patient_phone",
-          "type": "varchar(20)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "for_whom": {
           "name": "for_whom",
-          "type": "for_whom",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": "'self'"
         },
         "reason_topic_id": {
           "name": "reason_topic_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "consent_at": {
           "name": "consent_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "privacy_version": {
           "name": "privacy_version",
-          "type": "varchar(20)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "cancel_reason": {
           "name": "cancel_reason",
-          "type": "varchar(300)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "confirmed_at": {
           "name": "confirmed_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "cancelled_at": {
           "name": "cancelled_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "anonymized_at": {
           "name": "anonymized_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "is_demo": {
           "name": "is_demo",
-          "type": "boolean",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         }
       },
       "indexes": {
         "appointments_no_double_booking_uq": {
           "name": "appointments_no_double_booking_uq",
           "columns": [
-            {
-              "expression": "therapist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "starts_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
+            "therapist_id",
+            "starts_at"
           ],
-          "isUnique": true,
           "where": "\"appointments\".\"status\" IN ('pending', 'confirmed')",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "isUnique": true
         },
         "appointments_status_starts_idx": {
           "name": "appointments_status_starts_idx",
           "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "starts_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
+            "status",
+            "starts_at"
           ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "isUnique": false
         },
         "appointments_therapist_starts_idx": {
           "name": "appointments_therapist_starts_idx",
           "columns": [
-            {
-              "expression": "therapist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "starts_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
+            "therapist_id",
+            "starts_at"
           ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "isUnique": false
         }
       },
       "foreignKeys": {
         "appointments_therapist_id_therapists_id_fk": {
           "name": "appointments_therapist_id_therapists_id_fk",
           "tableFrom": "appointments",
-          "tableTo": "therapists",
           "columnsFrom": [
             "therapist_id"
           ],
+          "tableTo": "therapists",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "appointments_reason_topic_id_topics_id_fk": {
           "name": "appointments_reason_topic_id_topics_id_fk",
           "tableFrom": "appointments",
-          "tableTo": "topics",
           "columnsFrom": [
             "reason_topic_id"
           ],
+          "tableTo": "topics",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
       "checkConstraints": {
         "appointments_time_order_check": {
           "name": "appointments_time_order_check",
           "value": "\"appointments\".\"starts_at\" < \"appointments\".\"ends_at\""
+        },
+        "appointments_modality_check": {
+          "name": "appointments_modality_check",
+          "value": "\"appointments\".\"modality\" IN ('online', 'presential')"
+        },
+        "appointments_status_check": {
+          "name": "appointments_status_check",
+          "value": "\"appointments\".\"status\" IN ('pending', 'confirmed', 'cancelled', 'completed')"
+        },
+        "appointments_for_whom_check": {
+          "name": "appointments_for_whom_check",
+          "value": "\"appointments\".\"for_whom\" IN ('self', 'child', 'couple', 'other')"
         }
-      },
-      "isRLSEnabled": false
+      }
     },
-    "public.availability_exceptions": {
+    "availability_exceptions": {
       "name": "availability_exceptions",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "therapist_id": {
           "name": "therapist_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "date": {
           "name": "date",
-          "type": "date",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "reason": {
           "name": "reason",
-          "type": "varchar(160)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         }
       },
       "indexes": {
         "availability_exceptions_therapist_date_uq": {
           "name": "availability_exceptions_therapist_date_uq",
           "columns": [
-            {
-              "expression": "therapist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "date",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
+            "therapist_id",
+            "date"
           ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "isUnique": true
         }
       },
       "foreignKeys": {
         "availability_exceptions_therapist_id_therapists_id_fk": {
           "name": "availability_exceptions_therapist_id_therapists_id_fk",
           "tableFrom": "availability_exceptions",
-          "tableTo": "therapists",
           "columnsFrom": [
             "therapist_id"
           ],
+          "tableTo": "therapists",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
+      "checkConstraints": {
+        "availability_exceptions_date_check": {
+          "name": "availability_exceptions_date_check",
+          "value": "\"availability_exceptions\".\"date\" GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'"
+        }
+      }
     },
-    "public.availability_rules": {
+    "availability_rules": {
       "name": "availability_rules",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "therapist_id": {
           "name": "therapist_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "weekday": {
           "name": "weekday",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "start_time": {
           "name": "start_time",
-          "type": "time",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "end_time": {
           "name": "end_time",
-          "type": "time",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "modality": {
           "name": "modality",
-          "type": "modality",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "slot_minutes": {
           "name": "slot_minutes",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": 50
         },
         "buffer_minutes": {
           "name": "buffer_minutes",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": 10
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         }
       },
       "indexes": {
         "availability_rules_therapist_weekday_idx": {
           "name": "availability_rules_therapist_weekday_idx",
           "columns": [
-            {
-              "expression": "therapist_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "weekday",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
+            "therapist_id",
+            "weekday"
           ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "isUnique": false
         }
       },
       "foreignKeys": {
         "availability_rules_therapist_id_therapists_id_fk": {
           "name": "availability_rules_therapist_id_therapists_id_fk",
           "tableFrom": "availability_rules",
-          "tableTo": "therapists",
           "columnsFrom": [
             "therapist_id"
           ],
+          "tableTo": "therapists",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
       "checkConstraints": {
         "availability_rules_weekday_check": {
           "name": "availability_rules_weekday_check",
           "value": "\"availability_rules\".\"weekday\" BETWEEN 0 AND 6"
         },
+        "availability_rules_time_format_check": {
+          "name": "availability_rules_time_format_check",
+          "value": "\"availability_rules\".\"start_time\" GLOB '[0-2][0-9]:[0-5][0-9]' AND \"availability_rules\".\"end_time\" GLOB '[0-2][0-9]:[0-5][0-9]'"
+        },
         "availability_rules_time_order_check": {
           "name": "availability_rules_time_order_check",
           "value": "\"availability_rules\".\"start_time\" < \"availability_rules\".\"end_time\""
+        },
+        "availability_rules_modality_check": {
+          "name": "availability_rules_modality_check",
+          "value": "\"availability_rules\".\"modality\" IS NULL OR \"availability_rules\".\"modality\" IN ('online', 'presential')"
         },
         "availability_rules_slot_check": {
           "name": "availability_rules_slot_check",
@@ -519,354 +506,358 @@
           "name": "availability_rules_buffer_check",
           "value": "\"availability_rules\".\"buffer_minutes\" BETWEEN 0 AND 60"
         }
-      },
-      "isRLSEnabled": false
+      }
     },
-    "public.blog_categories": {
+    "blog_categories": {
       "name": "blog_categories",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "slug": {
           "name": "slug",
-          "type": "varchar(60)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "name_es": {
           "name": "name_es",
-          "type": "varchar(80)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "name_en": {
           "name": "name_en",
-          "type": "varchar(80)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "sort_order": {
           "name": "sort_order",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": 0
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
+      "indexes": {
         "blog_categories_slug_unique": {
           "name": "blog_categories_slug_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ]
+          ],
+          "isUnique": true
         }
       },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
-    "public.blog_posts": {
+    "blog_posts": {
       "name": "blog_posts",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "slug": {
           "name": "slug",
-          "type": "varchar(120)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "title": {
           "name": "title",
-          "type": "varchar(160)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "excerpt": {
           "name": "excerpt",
-          "type": "varchar(300)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "content_md": {
           "name": "content_md",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "cover_url": {
           "name": "cover_url",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "category_id": {
           "name": "category_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "author_therapist_id": {
           "name": "author_therapist_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "reading_minutes": {
           "name": "reading_minutes",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": 3
         },
         "status": {
           "name": "status",
-          "type": "post_status",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": "'draft'"
         },
         "published_at": {
           "name": "published_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "is_demo": {
           "name": "is_demo",
-          "type": "boolean",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         }
       },
       "indexes": {
+        "blog_posts_slug_unique": {
+          "name": "blog_posts_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        },
         "blog_posts_status_published_idx": {
           "name": "blog_posts_status_published_idx",
           "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "published_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
+            "status",
+            "published_at"
           ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "isUnique": false
         }
       },
       "foreignKeys": {
         "blog_posts_category_id_blog_categories_id_fk": {
           "name": "blog_posts_category_id_blog_categories_id_fk",
           "tableFrom": "blog_posts",
-          "tableTo": "blog_categories",
           "columnsFrom": [
             "category_id"
           ],
+          "tableTo": "blog_categories",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         },
         "blog_posts_author_therapist_id_therapists_id_fk": {
           "name": "blog_posts_author_therapist_id_therapists_id_fk",
           "tableFrom": "blog_posts",
-          "tableTo": "therapists",
           "columnsFrom": [
             "author_therapist_id"
           ],
+          "tableTo": "therapists",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "blog_posts_slug_unique": {
-          "name": "blog_posts_slug_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
-        }
-      },
-      "policies": {},
+      "uniqueConstraints": {},
       "checkConstraints": {
+        "blog_posts_status_check": {
+          "name": "blog_posts_status_check",
+          "value": "\"blog_posts\".\"status\" IN ('draft', 'published')"
+        },
         "blog_posts_published_at_check": {
           "name": "blog_posts_published_at_check",
           "value": "\"blog_posts\".\"status\" <> 'published' OR \"blog_posts\".\"published_at\" IS NOT NULL"
         }
-      },
-      "isRLSEnabled": false
+      }
     },
-    "public.contact_messages": {
+    "contact_messages": {
       "name": "contact_messages",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "name": {
           "name": "name",
-          "type": "varchar(120)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "email": {
           "name": "email",
-          "type": "varchar(254)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "phone": {
           "name": "phone",
-          "type": "varchar(20)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "message": {
           "name": "message",
-          "type": "varchar(2000)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "consent_at": {
           "name": "consent_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "privacy_version": {
           "name": "privacy_version",
-          "type": "varchar(20)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "read_at": {
           "name": "read_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "anonymized_at": {
           "name": "anonymized_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         }
       },
       "indexes": {
         "contact_messages_created_idx": {
           "name": "contact_messages_created_idx",
           "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
+            "created_at"
           ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "isUnique": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
+      "checkConstraints": {}
     },
-    "public.testimonials": {
+    "testimonials": {
       "name": "testimonials",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "text": {
           "name": "text",
-          "type": "varchar(500)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "author_alias": {
           "name": "author_alias",
-          "type": "varchar(60)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "is_published": {
           "name": "is_published",
-          "type": "boolean",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": true
         },
         "is_demo": {
           "name": "is_demo",
-          "type": "boolean",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": true
         },
         "sort_order": {
@@ -874,45 +865,47 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": 0
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         }
       },
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
+      "checkConstraints": {}
     },
-    "public.therapist_topics": {
+    "therapist_topics": {
       "name": "therapist_topics",
-      "schema": "",
       "columns": {
         "therapist_id": {
           "name": "therapist_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "topic_id": {
           "name": "topic_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "weight": {
           "name": "weight",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": 2
         }
       },
@@ -920,191 +913,196 @@
         "therapist_topics_topic_idx": {
           "name": "therapist_topics_topic_idx",
           "columns": [
-            {
-              "expression": "topic_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
+            "topic_id"
           ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "isUnique": false
         }
       },
       "foreignKeys": {
         "therapist_topics_therapist_id_therapists_id_fk": {
           "name": "therapist_topics_therapist_id_therapists_id_fk",
           "tableFrom": "therapist_topics",
-          "tableTo": "therapists",
           "columnsFrom": [
             "therapist_id"
           ],
+          "tableTo": "therapists",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "therapist_topics_topic_id_topics_id_fk": {
           "name": "therapist_topics_topic_id_topics_id_fk",
           "tableFrom": "therapist_topics",
-          "tableTo": "topics",
           "columnsFrom": [
             "topic_id"
           ],
+          "tableTo": "topics",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
         "therapist_topics_therapist_id_topic_id_pk": {
-          "name": "therapist_topics_therapist_id_topic_id_pk",
           "columns": [
             "therapist_id",
             "topic_id"
-          ]
+          ],
+          "name": "therapist_topics_therapist_id_topic_id_pk"
         }
       },
       "uniqueConstraints": {},
-      "policies": {},
       "checkConstraints": {
         "therapist_topics_weight_check": {
           "name": "therapist_topics_weight_check",
           "value": "\"therapist_topics\".\"weight\" BETWEEN 1 AND 3"
         }
-      },
-      "isRLSEnabled": false
+      }
     },
-    "public.therapists": {
+    "therapists": {
       "name": "therapists",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "slug": {
           "name": "slug",
-          "type": "varchar(80)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "full_name": {
           "name": "full_name",
-          "type": "varchar(120)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "title_es": {
           "name": "title_es",
-          "type": "varchar(120)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "title_en": {
           "name": "title_en",
-          "type": "varchar(120)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "gender": {
           "name": "gender",
-          "type": "therapist_gender",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "approach_es": {
           "name": "approach_es",
-          "type": "varchar(160)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "approach_en": {
           "name": "approach_en",
-          "type": "varchar(160)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "bio_es": {
           "name": "bio_es",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "bio_en": {
           "name": "bio_en",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "years_experience": {
           "name": "years_experience",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "languages": {
           "name": "languages",
-          "type": "text[]",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "ARRAY['es']::text[]"
+          "autoincrement": false,
+          "default": "'[\"es\"]'"
         },
         "age_groups": {
           "name": "age_groups",
-          "type": "age_group[]",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "modalities": {
           "name": "modalities",
-          "type": "modality[]",
-          "typeSchema": "public",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "offers_couples": {
           "name": "offers_couples",
-          "type": "boolean",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": false
         },
         "is_supervisor": {
           "name": "is_supervisor",
-          "type": "boolean",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": false
         },
         "avatar_url": {
           "name": "avatar_url",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "autoincrement": false
         },
         "is_active": {
           "name": "is_active",
-          "type": "boolean",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": true
         },
         "is_demo": {
           "name": "is_demo",
-          "type": "boolean",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": true
         },
         "sort_order": {
@@ -1112,170 +1110,125 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": 0
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamp with time zone",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": "now()"
+          "autoincrement": false,
+          "default": "(cast(unixepoch('subsec') * 1000 as integer))"
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
+      "indexes": {
         "therapists_slug_unique": {
           "name": "therapists_slug_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ]
+          ],
+          "isUnique": true
         }
       },
-      "policies": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
       "checkConstraints": {
+        "therapists_gender_check": {
+          "name": "therapists_gender_check",
+          "value": "\"therapists\".\"gender\" IN ('female', 'male', 'non_binary')"
+        },
         "therapists_years_experience_check": {
           "name": "therapists_years_experience_check",
           "value": "\"therapists\".\"years_experience\" BETWEEN 0 AND 60"
         },
-        "therapists_age_groups_not_empty": {
-          "name": "therapists_age_groups_not_empty",
-          "value": "cardinality(\"therapists\".\"age_groups\") > 0"
+        "therapists_age_groups_check": {
+          "name": "therapists_age_groups_check",
+          "value": "json_valid(\"therapists\".\"age_groups\") AND json_type(\"therapists\".\"age_groups\") = 'array' AND json_array_length(\"therapists\".\"age_groups\") > 0"
         },
-        "therapists_modalities_not_empty": {
-          "name": "therapists_modalities_not_empty",
-          "value": "cardinality(\"therapists\".\"modalities\") > 0"
+        "therapists_modalities_check": {
+          "name": "therapists_modalities_check",
+          "value": "json_valid(\"therapists\".\"modalities\") AND json_type(\"therapists\".\"modalities\") = 'array' AND json_array_length(\"therapists\".\"modalities\") > 0"
+        },
+        "therapists_languages_check": {
+          "name": "therapists_languages_check",
+          "value": "json_valid(\"therapists\".\"languages\") AND json_type(\"therapists\".\"languages\") = 'array' AND json_array_length(\"therapists\".\"languages\") > 0"
         }
-      },
-      "isRLSEnabled": false
+      }
     },
-    "public.topics": {
+    "topics": {
       "name": "topics",
-      "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
           "notNull": true,
-          "default": "gen_random_uuid()"
+          "autoincrement": false,
+          "default": "(lower(hex(randomblob(16))))"
         },
         "slug": {
           "name": "slug",
-          "type": "varchar(60)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "name_es": {
           "name": "name_es",
-          "type": "varchar(80)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "name_en": {
           "name": "name_en",
-          "type": "varchar(80)",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "autoincrement": false
         },
         "sort_order": {
           "name": "sort_order",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false,
           "default": 0
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
+      "indexes": {
         "topics_slug_unique": {
           "name": "topics_slug_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ]
+          ],
+          "isUnique": true
         }
       },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     }
   },
-  "enums": {
-    "public.age_group": {
-      "name": "age_group",
-      "schema": "public",
-      "values": [
-        "child",
-        "teen",
-        "adult"
-      ]
-    },
-    "public.appointment_status": {
-      "name": "appointment_status",
-      "schema": "public",
-      "values": [
-        "pending",
-        "confirmed",
-        "cancelled",
-        "completed"
-      ]
-    },
-    "public.for_whom": {
-      "name": "for_whom",
-      "schema": "public",
-      "values": [
-        "self",
-        "child",
-        "couple",
-        "other"
-      ]
-    },
-    "public.modality": {
-      "name": "modality",
-      "schema": "public",
-      "values": [
-        "online",
-        "presential"
-      ]
-    },
-    "public.post_status": {
-      "name": "post_status",
-      "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
-    },
-    "public.therapist_gender": {
-      "name": "therapist_gender",
-      "schema": "public",
-      "values": [
-        "female",
-        "male",
-        "non_binary"
-      ]
-    }
-  },
-  "schemas": {},
-  "sequences": {},
-  "roles": {},
-  "policies": {},
   "views": {},
+  "enums": {},
   "_meta": {
     "columns": {},
     "schemas": {},
     "tables": {}
+  },
+  "internal": {
+    "indexes": {}
   }
 }

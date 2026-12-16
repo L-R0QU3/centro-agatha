@@ -1,13 +1,19 @@
-import type { ErrorRequestHandler, RequestHandler } from "express";
+import type { Context } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { ZodError } from "zod";
+
+export interface ErrorDetail {
+  path: string;
+  message: string;
+}
 
 /** Error con código HTTP que las rutas pueden lanzar a propósito. */
 export class HttpError extends Error {
   constructor(
-    public readonly status: number,
+    public readonly status: 400 | 401 | 403 | 404 | 409 | 413 | 422 | 429 | 500 | 503,
     message: string,
     public readonly code = "ERROR",
-    public readonly details?: { path: string; message: string }[],
+    public readonly details?: ErrorDetail[],
   ) {
     super(message);
     this.name = "HttpError";
@@ -20,50 +26,29 @@ export class NotFoundError extends HttpError {
   }
 }
 
-export function zodDetails(error: ZodError): { path: string; message: string }[] {
+export function zodDetails(error: ZodError): ErrorDetail[] {
   return error.issues.map((issue) => ({
     path: issue.path.join(".") || "(raíz)",
     message: issue.message,
   }));
 }
 
-export const notFoundHandler: RequestHandler = (req, res) => {
-  res
-    .status(404)
-    .json({ error: { code: "NOT_FOUND", message: `Ruta no encontrada: ${req.path}` } });
-};
+const json = (c: Context, status: number, code: string, message: string, details?: ErrorDetail[]) =>
+  c.json({ error: { code, message, ...(details ? { details } : {}) } }, status as 400);
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  if (err instanceof HttpError) {
-    res.status(err.status).json({
-      error: {
-        code: err.code,
-        message: err.message,
-        ...(err.details ? { details: err.details } : {}),
-      },
-    });
-    return;
-  }
+/** 404 en formato JSON para rutas /api inexistentes. */
+export const notFoundHandler = (c: Context) =>
+  json(c, 404, "NOT_FOUND", `Ruta no encontrada: ${c.req.path}`);
+
+/** Manejador central de errores: siempre responde { error: { code, message, details? } }. */
+export function errorHandler(err: Error, c: Context): Response {
+  if (err instanceof HttpError) return json(c, err.status, err.code, err.message, err.details);
   if (err instanceof ZodError) {
-    res.status(400).json({
-      error: { code: "VALIDATION_ERROR", message: "Datos inválidos", details: zodDetails(err) },
-    });
-    return;
+    return json(c, 400, "VALIDATION_ERROR", "Datos inválidos", zodDetails(err));
   }
-  // JSON mal formado en el body
-  if (err instanceof SyntaxError && "body" in err) {
-    res
-      .status(400)
-      .json({ error: { code: "INVALID_JSON", message: "El cuerpo no es JSON válido" } });
-    return;
-  }
-  // Body demasiado grande (límite de express.json)
-  if ((err as { type?: string }).type === "entity.too.large") {
-    res
-      .status(413)
-      .json({ error: { code: "PAYLOAD_TOO_LARGE", message: "El cuerpo es demasiado grande" } });
-    return;
-  }
+  if (err instanceof SyntaxError)
+    return json(c, 400, "INVALID_JSON", "El cuerpo no es JSON válido");
+  if (err instanceof HTTPException) return json(c, err.status, "HTTP_ERROR", err.message);
   console.error(err);
-  res.status(500).json({ error: { code: "INTERNAL", message: "Error interno del servidor" } });
-};
+  return json(c, 500, "INTERNAL", "Error interno del servidor");
+}

@@ -1,0 +1,37 @@
+// Worker de Centro Agatha: sirve la web (assets de Vite) y la API (/api/*) en el mismo dominio.
+// Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "centro-agatha",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // Sitio estático (SPA de React). Las rutas /api/* pasan primero por el Worker;
+  // cualquier otra ruta desconocida devuelve index.html (React Router se encarga).
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+
+  // Base de datos D1. Reemplaza database_id por el que entrega:
+  //   pnpm --filter @centro-agatha/web exec wrangler d1 create centro-agatha
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "centro-agatha",
+      "database_id": "REEMPLAZAR-CON-EL-ID-DE-D1",
+      "migrations_dir": "../api/migrations",
+    },
+  ],
+
+  // Rate limit del formulario de contacto: 5 envíos por minuto por IP.
+  "ratelimits": [
+    {
+      "name": "CONTACT_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+
+  "observability": { "enabled": true },
+}

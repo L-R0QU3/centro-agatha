@@ -1,56 +1,34 @@
 import { contactInputSchema } from "@centro-agatha/shared";
-import { Router } from "express";
-import { rateLimit } from "express-rate-limit";
-import type { Db } from "../db/client";
+import { Hono } from "hono";
+import type { AppEnv } from "../env";
 import { noStore } from "../lib/cache";
+import { HttpError } from "../lib/errors";
 import { parseInput } from "../lib/validate";
 import { createContactMessage } from "../services/content";
 
-export interface ContactRateLimit {
-  windowMs: number;
-  limit: number;
-}
-
-export const DEFAULT_CONTACT_RATE_LIMIT: ContactRateLimit = {
-  windowMs: 15 * 60 * 1000, // 15 minutos
-  limit: 5,
-};
-
-/** POST /api/contact — formulario de contacto con rate limit y campo trampa anti-bots. */
-export function contactRouter(
-  db: Db,
-  limits: ContactRateLimit = DEFAULT_CONTACT_RATE_LIMIT,
-): Router {
-  const router = Router();
-
-  const limiter = rateLimit({
-    windowMs: limits.windowMs,
-    limit: limits.limit,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    handler: (_req, res) => {
-      res.status(429).json({
-        error: {
-          code: "RATE_LIMITED",
-          message: "Has enviado varios mensajes seguidos. Intenta nuevamente en unos minutos.",
-        },
-      });
-    },
-  });
-
-  router.post("/", noStore, limiter, async (req, res) => {
-    const data = parseInput(contactInputSchema, req.body);
-
-    // Campo trampa: las personas no lo ven, los bots lo rellenan.
-    // Se responde igual que un éxito para no darle pistas al bot, pero no se guarda nada.
-    if (data.website) {
-      res.status(201).json({ ok: true });
-      return;
+/**
+ * POST /api/contact — formulario de contacto.
+ * - Rate limit por IP con el binding nativo de Workers (5 envíos por minuto).
+ * - Campo trampa anti-bots: si llega con contenido, se responde éxito sin guardar nada.
+ */
+export const contactRoutes = new Hono<AppEnv>().post("/", noStore, async (c) => {
+  const limiter = c.env.CONTACT_LIMITER;
+  if (limiter) {
+    const ip = c.req.header("cf-connecting-ip") ?? "local";
+    const { success } = await limiter.limit({ key: `contact:${ip}` });
+    if (!success) {
+      throw new HttpError(
+        429,
+        "Has enviado varios mensajes seguidos. Intenta nuevamente en unos minutos.",
+        "RATE_LIMITED",
+      );
     }
+  }
 
-    await createContactMessage(db, data);
-    res.status(201).json({ ok: true });
-  });
+  const data = parseInput(contactInputSchema, await c.req.json());
 
-  return router;
-}
+  if (data.website) return c.json({ ok: true }, 201);
+
+  await createContactMessage(c.var.db, data);
+  return c.json({ ok: true }, 201);
+});

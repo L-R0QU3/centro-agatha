@@ -1,60 +1,81 @@
+/**
+ * Esquema de la base de datos (Cloudflare D1 = SQLite) con Drizzle ORM.
+ *
+ * Diferencias con PostgreSQL y cómo se resuelven:
+ * - Enums        → columnas TEXT con restricción CHECK.
+ * - Arreglos     → TEXT con JSON (se consultan con json_each).
+ * - timestamptz  → INTEGER con milisegundos UTC (mode "timestamp_ms").
+ * - Booleanos    → INTEGER 0/1 (mode "boolean").
+ * - UUID         → TEXT generado con crypto.randomUUID().
+ * - Exclusión anti-solapamiento → triggers (migración 0001).
+ * - Elementos de arreglos JSON contra enums → triggers (migración 0002).
+ */
 import {
   ACTIVE_APPOINTMENT_STATUSES,
-  AGE_GROUPS,
   APPOINTMENT_STATUSES,
   FOR_WHOM,
+  type AgeGroup,
+  type Modality,
   MODALITIES,
   POST_STATUSES,
   THERAPIST_GENDERS,
 } from "@centro-agatha/shared";
 import { relations, sql } from "drizzle-orm";
 import {
-  boolean,
   check,
-  date,
   index,
   integer,
-  pgEnum,
-  pgTable,
   primaryKey,
-  smallint,
+  sqliteTable,
   text,
-  time,
-  timestamp,
   uniqueIndex,
-  uuid,
-  varchar,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/sqlite-core";
 
 // ---------------------------------------------------------------------------
-// Enums
+// Utilidades
 // ---------------------------------------------------------------------------
 
-export const ageGroupEnum = pgEnum("age_group", AGE_GROUPS);
-export const modalityEnum = pgEnum("modality", MODALITIES);
-export const therapistGenderEnum = pgEnum("therapist_gender", THERAPIST_GENDERS);
-export const appointmentStatusEnum = pgEnum("appointment_status", APPOINTMENT_STATUSES);
-export const forWhomEnum = pgEnum("for_whom", FOR_WHOM);
-export const postStatusEnum = pgEnum("post_status", POST_STATUSES);
+/** UUID: Drizzle lo genera con crypto.randomUUID(); la BD tiene un respaldo para SQL directo. */
+const id = () =>
+  text("id")
+    .primaryKey()
+    .default(sql`(lower(hex(randomblob(16))))`)
+    .$defaultFn(() => crypto.randomUUID());
+
+const nowMs = sql`(cast(unixepoch('subsec') * 1000 as integer))`;
 
 const timestamps = {
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
-    .defaultNow()
+    .default(nowMs)
     .$onUpdate(() => new Date()),
 };
+
+/** Lista SQL de valores literales para un CHECK: ('a', 'b', 'c') */
+const inList = (values: readonly string[]) =>
+  sql.raw(`(${values.map((v) => `'${v}'`).join(", ")})`);
+
+/** CHECK: la columna solo admite los valores del enum compartido. */
+const oneOf = (column: unknown, values: readonly string[]) => sql`${column} IN ${inList(values)}`;
+
+/**
+ * CHECK: arreglo JSON no vacío. SQLite no admite subconsultas en un CHECK, así que la validación
+ * de cada elemento contra el enum la hacen triggers (migración 0002).
+ */
+const nonEmptyJsonArray = (column: unknown) =>
+  sql`json_valid(${column}) AND json_type(${column}) = 'array' AND json_array_length(${column}) > 0`;
 
 // ---------------------------------------------------------------------------
 // Administración
 // ---------------------------------------------------------------------------
 
-export const admins = pgTable("admins", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: varchar("email", { length: 254 }).notNull().unique(),
+export const admins = sqliteTable("admins", {
+  id: id(),
+  email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  name: varchar("name", { length: 120 }).notNull(),
-  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  name: text("name").notNull(),
+  lastLoginAt: integer("last_login_at", { mode: "timestamp_ms" }),
   ...timestamps,
 });
 
@@ -62,61 +83,63 @@ export const admins = pgTable("admins", {
 // Terapeutas y temas
 // ---------------------------------------------------------------------------
 
-export const therapists = pgTable(
+export const therapists = sqliteTable(
   "therapists",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    slug: varchar("slug", { length: 80 }).notNull().unique(),
-    fullName: varchar("full_name", { length: 120 }).notNull(),
-    titleEs: varchar("title_es", { length: 120 }).notNull(),
-    titleEn: varchar("title_en", { length: 120 }).notNull(),
-    gender: therapistGenderEnum("gender").notNull(),
-    approachEs: varchar("approach_es", { length: 160 }).notNull(),
-    approachEn: varchar("approach_en", { length: 160 }).notNull(),
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    fullName: text("full_name").notNull(),
+    titleEs: text("title_es").notNull(),
+    titleEn: text("title_en").notNull(),
+    gender: text("gender", { enum: THERAPIST_GENDERS }).notNull(),
+    approachEs: text("approach_es").notNull(),
+    approachEn: text("approach_en").notNull(),
     bioEs: text("bio_es").notNull(),
     bioEn: text("bio_en").notNull(),
-    yearsExperience: smallint("years_experience").notNull(),
-    languages: text("languages")
-      .array()
+    yearsExperience: integer("years_experience").notNull(),
+    languages: text("languages", { mode: "json" })
+      .$type<string[]>()
       .notNull()
-      .default(sql`ARRAY['es']::text[]`),
-    ageGroups: ageGroupEnum("age_groups").array().notNull(),
-    modalities: modalityEnum("modalities").array().notNull(),
-    offersCouples: boolean("offers_couples").notNull().default(false),
-    isSupervisor: boolean("is_supervisor").notNull().default(false),
+      .default(sql`'["es"]'`),
+    ageGroups: text("age_groups", { mode: "json" }).$type<AgeGroup[]>().notNull(),
+    modalities: text("modalities", { mode: "json" }).$type<Modality[]>().notNull(),
+    offersCouples: integer("offers_couples", { mode: "boolean" }).notNull().default(false),
+    isSupervisor: integer("is_supervisor", { mode: "boolean" }).notNull().default(false),
     avatarUrl: text("avatar_url"),
-    isActive: boolean("is_active").notNull().default(true),
-    isDemo: boolean("is_demo").notNull().default(true),
+    isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+    isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(0),
     ...timestamps,
   },
   (t) => [
+    check("therapists_gender_check", oneOf(t.gender, THERAPIST_GENDERS)),
     check("therapists_years_experience_check", sql`${t.yearsExperience} BETWEEN 0 AND 60`),
-    check("therapists_age_groups_not_empty", sql`cardinality(${t.ageGroups}) > 0`),
-    check("therapists_modalities_not_empty", sql`cardinality(${t.modalities}) > 0`),
+    check("therapists_age_groups_check", nonEmptyJsonArray(t.ageGroups)),
+    check("therapists_modalities_check", nonEmptyJsonArray(t.modalities)),
+    check("therapists_languages_check", nonEmptyJsonArray(t.languages)),
   ],
 );
 
 /** Motivos generales de consulta (no diagnósticos): ansiedad, duelo, pareja… */
-export const topics = pgTable("topics", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  slug: varchar("slug", { length: 60 }).notNull().unique(),
-  nameEs: varchar("name_es", { length: 80 }).notNull(),
-  nameEn: varchar("name_en", { length: 80 }).notNull(),
+export const topics = sqliteTable("topics", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  nameEs: text("name_es").notNull(),
+  nameEn: text("name_en").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
 /** Qué temas trabaja cada terapeuta. weight 1–3 = qué tan central es en su práctica. */
-export const therapistTopics = pgTable(
+export const therapistTopics = sqliteTable(
   "therapist_topics",
   {
-    therapistId: uuid("therapist_id")
+    therapistId: text("therapist_id")
       .notNull()
       .references(() => therapists.id, { onDelete: "cascade" }),
-    topicId: uuid("topic_id")
+    topicId: text("topic_id")
       .notNull()
       .references(() => topics.id, { onDelete: "cascade" }),
-    weight: smallint("weight").notNull().default(2),
+    weight: integer("weight").notNull().default(2),
   },
   (t) => [
     primaryKey({ columns: [t.therapistId, t.topicId] }),
@@ -129,45 +152,60 @@ export const therapistTopics = pgTable(
 // Disponibilidad
 // ---------------------------------------------------------------------------
 
-/** Bloques semanales recurrentes. weekday: 0 = domingo … 6 = sábado. */
-export const availabilityRules = pgTable(
+/** Bloques semanales recurrentes. weekday: 0 = domingo … 6 = sábado. Horas "HH:MM". */
+export const availabilityRules = sqliteTable(
   "availability_rules",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    therapistId: uuid("therapist_id")
+    id: id(),
+    therapistId: text("therapist_id")
       .notNull()
       .references(() => therapists.id, { onDelete: "cascade" }),
-    weekday: smallint("weekday").notNull(),
-    startTime: time("start_time").notNull(),
-    endTime: time("end_time").notNull(),
+    weekday: integer("weekday").notNull(),
+    startTime: text("start_time").notNull(),
+    endTime: text("end_time").notNull(),
     /** null = el bloque admite cualquier modalidad que ofrezca el terapeuta */
-    modality: modalityEnum("modality"),
-    slotMinutes: smallint("slot_minutes").notNull().default(50),
-    bufferMinutes: smallint("buffer_minutes").notNull().default(10),
+    modality: text("modality", { enum: MODALITIES }),
+    slotMinutes: integer("slot_minutes").notNull().default(50),
+    bufferMinutes: integer("buffer_minutes").notNull().default(10),
     ...timestamps,
   },
   (t) => [
     check("availability_rules_weekday_check", sql`${t.weekday} BETWEEN 0 AND 6`),
+    check(
+      "availability_rules_time_format_check",
+      sql`${t.startTime} GLOB '[0-2][0-9]:[0-5][0-9]' AND ${t.endTime} GLOB '[0-2][0-9]:[0-5][0-9]'`,
+    ),
+    // "HH:MM" con ceros a la izquierda se ordena bien como texto
     check("availability_rules_time_order_check", sql`${t.startTime} < ${t.endTime}`),
+    check(
+      "availability_rules_modality_check",
+      sql`${t.modality} IS NULL OR ${t.modality} IN ${inList(MODALITIES)}`,
+    ),
     check("availability_rules_slot_check", sql`${t.slotMinutes} BETWEEN 15 AND 180`),
     check("availability_rules_buffer_check", sql`${t.bufferMinutes} BETWEEN 0 AND 60`),
     index("availability_rules_therapist_weekday_idx").on(t.therapistId, t.weekday),
   ],
 );
 
-/** Días sin atención (vacaciones, feriados, licencias). */
-export const availabilityExceptions = pgTable(
+/** Días sin atención (vacaciones, feriados, licencias). date = "YYYY-MM-DD". */
+export const availabilityExceptions = sqliteTable(
   "availability_exceptions",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    therapistId: uuid("therapist_id")
+    id: id(),
+    therapistId: text("therapist_id")
       .notNull()
       .references(() => therapists.id, { onDelete: "cascade" }),
-    date: date("date", { mode: "string" }).notNull(),
-    reason: varchar("reason", { length: 160 }),
+    date: text("date").notNull(),
+    reason: text("reason"),
     createdAt: timestamps.createdAt,
   },
-  (t) => [uniqueIndex("availability_exceptions_therapist_date_uq").on(t.therapistId, t.date)],
+  (t) => [
+    check(
+      "availability_exceptions_date_check",
+      sql`${t.date} GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'`,
+    ),
+    uniqueIndex("availability_exceptions_therapist_date_uq").on(t.therapistId, t.date),
+  ],
 );
 
 // ---------------------------------------------------------------------------
@@ -178,40 +216,42 @@ export const availabilityExceptions = pgTable(
  * Datos mínimos del paciente: nombre, correo, teléfono y, opcionalmente, un motivo general.
  * Nada de diagnósticos ni historia clínica.
  */
-export const appointments = pgTable(
+export const appointments = sqliteTable(
   "appointments",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    therapistId: uuid("therapist_id")
+    id: id(),
+    therapistId: text("therapist_id")
       .notNull()
       .references(() => therapists.id, { onDelete: "restrict" }),
-    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
-    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
-    modality: modalityEnum("modality").notNull(),
-    status: appointmentStatusEnum("status").notNull().default("pending"),
-    patientName: varchar("patient_name", { length: 120 }).notNull(),
-    patientEmail: varchar("patient_email", { length: 254 }).notNull(),
-    patientPhone: varchar("patient_phone", { length: 20 }).notNull(),
-    forWhom: forWhomEnum("for_whom").notNull().default("self"),
-    reasonTopicId: uuid("reason_topic_id").references(() => topics.id, { onDelete: "set null" }),
-    consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
-    privacyVersion: varchar("privacy_version", { length: 20 }).notNull(),
-    cancelReason: varchar("cancel_reason", { length: 300 }),
-    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
-    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    startsAt: integer("starts_at", { mode: "timestamp_ms" }).notNull(),
+    endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
+    modality: text("modality", { enum: MODALITIES }).notNull(),
+    status: text("status", { enum: APPOINTMENT_STATUSES }).notNull().default("pending"),
+    patientName: text("patient_name").notNull(),
+    patientEmail: text("patient_email").notNull(),
+    patientPhone: text("patient_phone").notNull(),
+    forWhom: text("for_whom", { enum: FOR_WHOM }).notNull().default("self"),
+    reasonTopicId: text("reason_topic_id").references(() => topics.id, { onDelete: "set null" }),
+    consentAt: integer("consent_at", { mode: "timestamp_ms" }).notNull(),
+    privacyVersion: text("privacy_version").notNull(),
+    cancelReason: text("cancel_reason"),
+    confirmedAt: integer("confirmed_at", { mode: "timestamp_ms" }),
+    cancelledAt: integer("cancelled_at", { mode: "timestamp_ms" }),
     /** Fecha en que se borraron los datos personales (retención de datos). */
-    anonymizedAt: timestamp("anonymized_at", { withTimezone: true }),
-    isDemo: boolean("is_demo").notNull().default(false),
+    anonymizedAt: integer("anonymized_at", { mode: "timestamp_ms" }),
+    isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(false),
     ...timestamps,
   },
   (t) => [
     check("appointments_time_order_check", sql`${t.startsAt} < ${t.endsAt}`),
-    // Clave contra dobles reservas: un terapeuta no puede tener dos citas activas en el mismo inicio.
+    check("appointments_modality_check", oneOf(t.modality, MODALITIES)),
+    check("appointments_status_check", oneOf(t.status, APPOINTMENT_STATUSES)),
+    check("appointments_for_whom_check", oneOf(t.forWhom, FOR_WHOM)),
+    // Clave contra dobles reservas: un terapeuta no puede tener dos citas activas con el mismo inicio.
+    // (Los solapamientos parciales los bloquean los triggers de la migración 0001.)
     uniqueIndex("appointments_no_double_booking_uq")
       .on(t.therapistId, t.startsAt)
-      .where(
-        sql`${t.status} IN (${sql.raw(ACTIVE_APPOINTMENT_STATUSES.map((s) => `'${s}'`).join(", "))})`,
-      ),
+      .where(sql`${t.status} IN ${inList(ACTIVE_APPOINTMENT_STATUSES)}`),
     index("appointments_status_starts_idx").on(t.status, t.startsAt),
     index("appointments_therapist_starts_idx").on(t.therapistId, t.startsAt),
   ],
@@ -221,34 +261,35 @@ export const appointments = pgTable(
 // Blog y recursos
 // ---------------------------------------------------------------------------
 
-export const blogCategories = pgTable("blog_categories", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  slug: varchar("slug", { length: 60 }).notNull().unique(),
-  nameEs: varchar("name_es", { length: 80 }).notNull(),
-  nameEn: varchar("name_en", { length: 80 }).notNull(),
+export const blogCategories = sqliteTable("blog_categories", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  nameEs: text("name_es").notNull(),
+  nameEn: text("name_en").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
-export const blogPosts = pgTable(
+export const blogPosts = sqliteTable(
   "blog_posts",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    slug: varchar("slug", { length: 120 }).notNull().unique(),
-    title: varchar("title", { length: 160 }).notNull(),
-    excerpt: varchar("excerpt", { length: 300 }).notNull(),
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    excerpt: text("excerpt").notNull(),
     contentMd: text("content_md").notNull(),
     coverUrl: text("cover_url"),
-    categoryId: uuid("category_id").references(() => blogCategories.id, { onDelete: "set null" }),
-    authorTherapistId: uuid("author_therapist_id").references(() => therapists.id, {
+    categoryId: text("category_id").references(() => blogCategories.id, { onDelete: "set null" }),
+    authorTherapistId: text("author_therapist_id").references(() => therapists.id, {
       onDelete: "set null",
     }),
-    readingMinutes: smallint("reading_minutes").notNull().default(3),
-    status: postStatusEnum("status").notNull().default("draft"),
-    publishedAt: timestamp("published_at", { withTimezone: true }),
-    isDemo: boolean("is_demo").notNull().default(true),
+    readingMinutes: integer("reading_minutes").notNull().default(3),
+    status: text("status", { enum: POST_STATUSES }).notNull().default("draft"),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(true),
     ...timestamps,
   },
   (t) => [
+    check("blog_posts_status_check", oneOf(t.status, POST_STATUSES)),
     check(
       "blog_posts_published_at_check",
       sql`${t.status} <> 'published' OR ${t.publishedAt} IS NOT NULL`,
@@ -261,28 +302,28 @@ export const blogPosts = pgTable(
 // Testimonios y contacto
 // ---------------------------------------------------------------------------
 
-export const testimonials = pgTable("testimonials", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  text: varchar("text", { length: 500 }).notNull(),
-  authorAlias: varchar("author_alias", { length: 60 }).notNull(),
-  isPublished: boolean("is_published").notNull().default(true),
-  isDemo: boolean("is_demo").notNull().default(true),
+export const testimonials = sqliteTable("testimonials", {
+  id: id(),
+  text: text("text").notNull(),
+  authorAlias: text("author_alias").notNull(),
+  isPublished: integer("is_published", { mode: "boolean" }).notNull().default(true),
+  isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamps.createdAt,
 });
 
-export const contactMessages = pgTable(
+export const contactMessages = sqliteTable(
   "contact_messages",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    name: varchar("name", { length: 120 }).notNull(),
-    email: varchar("email", { length: 254 }).notNull(),
-    phone: varchar("phone", { length: 20 }),
-    message: varchar("message", { length: 2000 }).notNull(),
-    consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
-    privacyVersion: varchar("privacy_version", { length: 20 }).notNull(),
-    readAt: timestamp("read_at", { withTimezone: true }),
-    anonymizedAt: timestamp("anonymized_at", { withTimezone: true }),
+    id: id(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    message: text("message").notNull(),
+    consentAt: integer("consent_at", { mode: "timestamp_ms" }).notNull(),
+    privacyVersion: text("privacy_version").notNull(),
+    readAt: integer("read_at", { mode: "timestamp_ms" }),
+    anonymizedAt: integer("anonymized_at", { mode: "timestamp_ms" }),
     createdAt: timestamps.createdAt,
   },
   (t) => [index("contact_messages_created_idx").on(t.createdAt)],

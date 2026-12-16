@@ -1,0 +1,8 @@
+// Configuración mínima de Wrangler solo para los tests: un D1 local en memoria.
+{
+  "name": "centro-agatha-test",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "centro-agatha-test", "database_id": "test" },
+  ],
+}

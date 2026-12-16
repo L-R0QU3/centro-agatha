@@ -3,40 +3,29 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "API REST de Centro Agatha (Hono sobre Cloudflare Workers + D1). La sirve el Worker de apps/web.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsup",
-    "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "vitest run -c vitest.integration.config.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/scripts/migrate.ts",
-    "db:seed": "tsx src/scripts/seed.ts",
-    "db:reset": "tsx src/scripts/reset.ts",
-    "db:studio": "drizzle-kit studio"
+    "seed:sql": "tsx scripts/write-seed-sql.ts"
   },
   "dependencies": {
-    "cors": "^2.8.6",
+    "@centro-agatha/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "express": "^5.3.0",
-    "express-rate-limit": "^8.7.6",
-    "helmet": "^9.0.0",
-    "pg": "^8.23.1",
+    "hono": "^5.0.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@centro-agatha/shared": "workspace:*",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
+    "@cloudflare/workers-types": "^5.20261214.1",
     "@types/node": "^22.19.0",
-    "@types/pg": "^8.23.1",
-    "@types/supertest": "^7.2.1",
     "drizzle-kit": "^0.31.11",
-    "supertest": "^7.3.2",
-    "tsup": "^9.0.0",
     "tsx": "^4.23.16",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   }
 }

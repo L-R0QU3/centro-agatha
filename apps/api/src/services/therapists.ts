@@ -51,12 +51,16 @@ export async function listTherapists(
 ): Promise<TherapistSummary[]> {
   const conditions: SQL[] = [eq(therapists.isActive, true)];
 
-  // Los arreglos son de tipo enum: se compara con ANY casteando el valor al enum.
+  // Los grupos etarios y modalidades son arreglos JSON: se buscan con json_each (SQLite / D1).
   if (filters.ageGroup) {
-    conditions.push(sql`${filters.ageGroup}::age_group = ANY(${therapists.ageGroups})`);
+    conditions.push(
+      sql`EXISTS (SELECT 1 FROM json_each(${therapists.ageGroups}) WHERE value = ${filters.ageGroup})`,
+    );
   }
   if (filters.modality) {
-    conditions.push(sql`${filters.modality}::modality = ANY(${therapists.modalities})`);
+    conditions.push(
+      sql`EXISTS (SELECT 1 FROM json_each(${therapists.modalities}) WHERE value = ${filters.modality})`,
+    );
   }
   if (filters.topic) {
     const withTopic = db

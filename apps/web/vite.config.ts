@@ -1,22 +1,11 @@
-/// <reference types="vitest/config" />
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-// En desarrollo, /api se redirige a la API local (mismo origen que en producción con Vercel).
-const apiTarget = process.env.VITE_API_PROXY_TARGET ?? "http://localhost:4000";
-
+// El plugin de Cloudflare ejecuta el Worker (API + D1 local) dentro del servidor de Vite:
+// `pnpm dev` levanta todo, igual que en producción, sin proxies ni Docker.
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: {
-    port: 5173,
-    proxy: {
-      "/api": { target: apiTarget, changeOrigin: true },
-    },
-  },
-  test: {
-    environment: "jsdom",
-    setupFiles: ["./src/test/setup.ts"],
-    css: false,
-  },
+  plugins: [react(), tailwindcss(), cloudflare()],
+  server: { port: 5173 },
 });
